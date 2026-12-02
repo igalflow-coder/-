@@ -8,11 +8,13 @@ import { Banner } from "./videos/elian/Banner";
 import { ElianLetter2, TOTAL as L2_TOTAL } from "./videos/elian/Letter2";
 import { TestKeyboard, TOTAL as TK_TOTAL } from "./videos/elian/TestKeyboard";
 import { ElianLetter3, TOTAL as L3_TOTAL } from "./videos/elian/Letter3";
+import { MilkShortA, TOTAL as MILK_TOTAL } from "./videos/elian/MilkShort";
 export const RemotionRoot: React.FC = () => (
   <>
     <Composition id="BuddhaPart1" component={BuddhaPart1} durationInFrames={TOTAL} fps={30} width={1080} height={1920} />
     <Composition id="TestKeyboard" component={TestKeyboard} durationInFrames={TK_TOTAL} fps={30} width={1080} height={1920} />
     <Composition id="ElianLetter2" component={ElianLetter2} durationInFrames={L2_TOTAL} fps={30} width={1080} height={1920} />
+    <Composition id="MilkShortA" component={MilkShortA} durationInFrames={MILK_TOTAL} fps={30} width={1080} height={1920} />
     <Composition id="ElianLetter3" component={ElianLetter3} durationInFrames={L3_TOTAL} fps={30} width={1080} height={1920} />
     <Composition id="Ep1Short3" component={Ep1Short3} durationInFrames={E1S3_TOTAL} fps={30} width={1080} height={1920} />
     <Composition id="OurWayBanner" component={Banner} durationInFrames={1} fps={30} width={2048} height={1152} />

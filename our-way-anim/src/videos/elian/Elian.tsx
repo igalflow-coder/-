@@ -105,11 +105,11 @@ const tmp = new THREE.Vector3(), fwd = new THREE.Vector3();
 export const FW: { p: V3 } = { p: [0, 7.5, -4] };
 
 /** The 3D world plus the post chain, posed by the shot list for the current frame. */
-export const Inner: React.FC<{ shots?: Shot[] }> = ({ shots = SHOTS }) => {
+export const Inner: React.FC<{ shots?: Shot[]; setup?: (w: World) => void; pastGrain?: number }> = ({ shots = SHOTS, setup, pastGrain = 0.075 }) => {
   const f = useCurrentFrame();
   const t = f / FPS;
   const { camera, scene } = useThree();
-  const world = useMemo(() => { const w = new World(); FW.p = w.firstWindow; return w; }, []);
+  const world = useMemo(() => { const w = new World(); FW.p = w.firstWindow; setup?.(w); return w; }, []);
   const fx = useMemo(() => ({
     ink: new InkPass(scene, camera as THREE.PerspectiveCamera),
     lens: new LensBlur({ maxCoC: 24, nearScale: 1.2 }),
@@ -137,7 +137,7 @@ export const Inner: React.FC<{ shots?: Shot[] }> = ({ shots = SHOTS }) => {
   const tag = fx.grade as unknown as { _p?: boolean };
   if (tag._p !== s.past) { fx.grade.set(s.past ? PAST : GRADES.golden); tag._p = s.past; }
   fx.grain.seed = f;
-  fx.grain.amount = s.past ? 0.075 : 0.018;
+  fx.grain.amount = s.past ? pastGrain : 0.018;
   return (
     <>
       <primitive object={world.root} dispose={null} />

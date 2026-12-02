@@ -131,3 +131,54 @@ export const drawSeatedBack = (g: G, o: { top: string; hair: string; headphones?
     for (const sx of [-1, 1]) { g.beginPath(); g.ellipse(300 + L + sx * 56, 400, 16, 26, 0, 0, Math.PI * 2); fillInk(g, "#3a3a46", 4); }
   }
 };
+
+/** A woman at the window from behind, drinking her morning coffee: cardigan, hair in a loose knot, mug raised to the
+ *  face in her right hand (only its edge shows past the head). sip 0..1 raises the arm a little. */
+export const drawWomanCoffee = (g: G, sip = 0) => {
+  const top = "#c8735a", skirt = "#3e4a6a", hair = "#5a3826", skin = "#d6a07e";
+  g.beginPath(); g.rect(262, 880, 30, 84); fillInk(g, skin, 4); g.beginPath(); g.rect(310, 880, 30, 84); fillInk(g, skin, 4);
+  g.beginPath(); g.moveTo(250, 960); g.lineTo(294, 960); g.lineTo(298, 975); g.lineTo(242, 975); g.closePath(); fillInk(g, "#2a2232", 4);
+  g.beginPath(); g.moveTo(306, 960); g.lineTo(350, 960); g.lineTo(358, 975); g.lineTo(302, 975); g.closePath(); fillInk(g, "#2a2232", 4);
+  g.beginPath(); g.moveTo(238, 600); g.lineTo(214, 890); g.lineTo(388, 890); g.lineTo(364, 600); g.closePath(); fillInk(g, skirt); shade(g, 318, 90);
+  // cardigan
+  g.beginPath(); g.moveTo(236, 330); g.quadraticCurveTo(208, 480, 226, 640); g.lineTo(376, 640); g.quadraticCurveTo(392, 480, 364, 330); g.quadraticCurveTo(300, 306, 236, 330); g.closePath();
+  fillInk(g, top); shade(g, 318, 90);
+  // left arm hangs, right arm bent up to the face
+  g.beginPath(); g.moveTo(240, 350); g.quadraticCurveTo(214, 470, 226, 600); g.lineTo(254, 600); g.quadraticCurveTo(250, 470, 262, 360); g.closePath(); fillInk(g, top, 5);
+  g.beginPath(); g.ellipse(240, 612, 17, 21, 0, 0, Math.PI * 2); fillInk(g, skin, 4);
+  const up = sip * 30;
+  g.beginPath(); g.moveTo(360, 350); g.quadraticCurveTo(410, 440, 398, 500 - up); g.lineTo(372, 330 - up); g.lineTo(350, 340 - up * 0.5); g.quadraticCurveTo(376, 420, 340, 380); g.closePath(); fillInk(g, top, 5);
+  g.beginPath(); g.roundRect(352, 250 - up, 56, 64, 8); fillInk(g, "#f2ede2", 5);
+  g.beginPath(); g.ellipse(372, 318 - up, 18, 14, 0, 0, Math.PI * 2); fillInk(g, skin, 4);
+  // head from behind, hair in a loose knot
+  g.beginPath(); g.ellipse(300, 236, 52, 62, 0, 0, Math.PI * 2); fillInk(g, hair, 6);
+  g.beginPath(); g.arc(300, 176, 28, 0, Math.PI * 2); fillInk(g, hair, 5);
+  line(g, [[276, 210], [296, 280]], "rgba(30,15,10,0.5)", 3); line(g, [[322, 206], [310, 284]], "rgba(30,15,10,0.5)", 3);
+};
+
+/** A hand seen from above holding a phone from below: palm at the bottom, thumb on the left edge, four fingertips
+ *  curling round the right edge. The phone itself is a separate mesh laid over the middle of the card. */
+export const drawHandPhone = (g: G, sleeve = "#3e5a7a") => {
+  const skin = "#d6a07e";
+  g.beginPath(); g.moveTo(250, 1000); g.lineTo(240, 700); g.lineTo(380, 700); g.lineTo(390, 1000); g.closePath(); fillInk(g, sleeve, 6);
+  g.beginPath(); g.roundRect(250, 500, 130, 220, 40); fillInk(g, skin, 6);
+  g.beginPath(); g.ellipse(310, 440, 140, 120, 0, 0, Math.PI * 2); fillInk(g, skin, 6);
+  for (let i = 0; i < 4; i++) { g.beginPath(); g.roundRect(424, 250 + i * 66, 50, 54, 24); fillInk(g, skin, 5); }
+  g.beginPath(); g.ellipse(150, 420, 30, 86, 0.2, 0, Math.PI * 2); fillInk(g, skin, 5);
+};
+
+/** A small tin toy robot, front on: box head with round eyes, antenna, box body with a dial. off 0..1 dims the eyes. */
+export const drawRobotToy = (g: G, off = 0) => {
+  const tin = "#9aa6b4", dark = "#5a6474";
+  g.beginPath(); g.rect(250, 860, 40, 110); fillInk(g, dark, 5); g.beginPath(); g.rect(310, 860, 40, 110); fillInk(g, dark, 5);
+  g.beginPath(); g.roundRect(200, 560, 200, 310, 20); fillInk(g, tin); shade(g, 320, 80);
+  g.beginPath(); g.arc(300, 700, 44, 0, Math.PI * 2); fillInk(g, "#e8c26a", 5);
+  line(g, [[300, 700], [326, 676]], INK, 6);
+  for (const sx of [-1, 1]) { g.beginPath(); g.roundRect(300 + sx * 100 - (sx > 0 ? 0 : 50), 600, 50, 180, 20); fillInk(g, dark, 5); }
+  g.beginPath(); g.roundRect(220, 330, 160, 220, 24); fillInk(g, tin); shade(g, 320, 60);
+  line(g, [[300, 330], [300, 260]], INK, 6);
+  g.beginPath(); g.arc(300, 250, 18, 0, Math.PI * 2); fillInk(g, "#d0605a", 5);
+  const eye = off > 0.5 ? "#3a3f4a" : "#bff4ff";
+  for (const sx of [-1, 1]) { g.beginPath(); g.arc(300 + sx * 40, 420, 26, 0, Math.PI * 2); fillInk(g, eye, 5); }
+  g.beginPath(); g.roundRect(256, 480, 88, 24, 8); fillInk(g, dark, 4);
+};

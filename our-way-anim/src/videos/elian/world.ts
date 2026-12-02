@@ -11,7 +11,7 @@ import {
 } from "./paint";
 import { drawElianBack, drawTeacher, drawSeatedBack, drawChildBack, drawChildHands, drawHandTop } from "./figures";
 
-export type SetName = "desk" | "hall" | "cal" | "room" | "city" | "row" | "class" | "typing" | "page";
+export type SetName = "desk" | "hall" | "cal" | "room" | "city" | "row" | "class" | "typing" | "page" | "kitchen" | "street" | "globe";
 export const ORIGIN: Record<SetName, THREE.Vector3> = {
   desk: new THREE.Vector3(0, 0, 0),
   hall: new THREE.Vector3(400, 0, 0),
@@ -22,9 +22,13 @@ export const ORIGIN: Record<SetName, THREE.Vector3> = {
   class: new THREE.Vector3(2400, 0, 0),
   typing: new THREE.Vector3(2800, 0, 0),
   page: new THREE.Vector3(3200, 0, 0),
+  // episode 2, "Your house ordered milk" (built by milk.ts only for that short)
+  kitchen: new THREE.Vector3(3600, 0, 0),
+  street: new THREE.Vector3(4000, 0, 0),
+  globe: new THREE.Vector3(4400, 0, 0),
 };
 
-export type LookName = "desk" | "hall" | "day" | "night" | "city" | "office";
+export type LookName = "desk" | "hall" | "day" | "night" | "city" | "office" | "bright" | "space";
 type Look = { top: string; hor: string; sun: string; sunI: number; sunDir: [number, number, number]; hemiS: string; hemiG: string; hemiI: number; fog: [number, number] };
 const LOOKS: Record<LookName, Look> = {
   desk: { top: "#070b1e", hor: "#121a38", sun: "#9fb2ff", sunI: 0.5, sunDir: [-4, 10, 6], hemiS: "#3a4a8a", hemiG: "#0c0a14", hemiI: 0.7, fog: [8, 40] },
@@ -33,6 +37,8 @@ const LOOKS: Record<LookName, Look> = {
   night: { top: "#060a1c", hor: "#101834", sun: "#8ea2ff", sunI: 0.35, sunDir: [10, 12, 4], hemiS: "#25305e", hemiG: "#08060e", hemiI: 0.4, fog: [12, 60] },
   city: { top: "#050918", hor: "#1a2350", sun: "#8ea2ff", sunI: 0.25, sunDir: [10, 20, 10], hemiS: "#2a3468", hemiG: "#05040a", hemiI: 0.5, fog: [80, 420] },
   office: { top: "#3a3c48", hor: "#585a66", sun: "#dfe6ff", sunI: 0.9, sunDir: [6, 10, 8], hemiS: "#b8c0d8", hemiG: "#2a2830", hemiI: 0.9, fog: [10, 60] },
+  bright: { top: "#8cc4f2", hor: "#e4f1fb", sun: "#fff0d8", sunI: 2.6, sunDir: [-6, 12, 9], hemiS: "#f2f8ff", hemiG: "#8a7a68", hemiI: 1.5, fog: [40, 160] },
+  space: { top: "#02040c", hor: "#060b1e", sun: "#dfe8ff", sunI: 2.2, sunDir: [-8, 4, 10], hemiS: "#3a4a7a", hemiG: "#05040a", hemiI: 0.5, fog: [200, 900] },
 };
 
 const toonRamp = (() => {
@@ -46,20 +52,20 @@ const toonRamp = (() => {
     return t;
   };
 })();
-const toon = (color: THREE.ColorRepresentation, map?: THREE.Texture) => new THREE.MeshToonMaterial({ color, map: map ?? null, gradientMap: toonRamp() });
+export const toon = (color: THREE.ColorRepresentation, map?: THREE.Texture) => new THREE.MeshToonMaterial({ color, map: map ?? null, gradientMap: toonRamp() });
 /** Unlit HDR material (values > 1 bloom). */
-const glow = (r: number, g: number, b: number, map?: THREE.Texture, transparent = false) => {
+export const glow = (r: number, g: number, b: number, map?: THREE.Texture, transparent = false) => {
   const m = new THREE.MeshBasicMaterial({ toneMapped: false, map: map ?? null, transparent, depthWrite: !transparent });
   m.color.setRGB(r, g, b);
   return m;
 };
-const mesh = (geo: THREE.BufferGeometry, mat: THREE.Material | THREE.Material[], x = 0, y = 0, z = 0) => {
+export const mesh = (geo: THREE.BufferGeometry, mat: THREE.Material | THREE.Material[], x = 0, y = 0, z = 0) => {
   const m = new THREE.Mesh(geo, mat);
   m.position.set(x, y, z);
   m.castShadow = true; m.receiveShadow = true;
   return m;
 };
-const radialTex = (inner: string, outer: string) => {
+export const radialTex = (inner: string, outer: string) => {
   const c = document.createElement("canvas");
   c.width = c.height = 256;
   const g = c.getContext("2d")!;
@@ -68,17 +74,17 @@ const radialTex = (inner: string, outer: string) => {
   g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
   return new THREE.CanvasTexture(c);
 };
-const softPlane = (w: number, h: number, map: THREE.Texture, color: THREE.ColorRepresentation, opacity = 1) => {
+export const softPlane = (w: number, h: number, map: THREE.Texture, color: THREE.ColorRepresentation, opacity = 1) => {
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({
     map, color, transparent: true, opacity, depthWrite: false, toneMapped: false, blending: THREE.AdditiveBlending,
   }));
   m.layers.set(NOINK);
   return m;
 };
-const noInk = <T extends THREE.Object3D>(o: T) => { o.traverse((c) => c.layers.set(NOINK)); return o; };
+export const noInk = <T extends THREE.Object3D>(o: T) => { o.traverse((c) => c.layers.set(NOINK)); return o; };
 
 /** A camera-facing character card plus its soft contact shadow. */
-class Actor {
+export class Actor {
   card: THREE.Mesh; blob: THREE.Mesh;
   constructor(tex: THREE.Texture, height: number, parent: THREE.Object3D, x: number, z: number, y = 0, shadow = true) {
     this.card = makeCard(tex, height);
@@ -99,13 +105,13 @@ class Actor {
   }
 }
 
-const setMap = (m: THREE.Mesh, t: THREE.Texture) => {
+export const setMap = (m: THREE.Mesh, t: THREE.Texture) => {
   const mat = m.material as THREE.MeshBasicMaterial;
   if (mat.map !== t) { mat.map = t; mat.needsUpdate = true; (m.customDepthMaterial as THREE.MeshDepthMaterial).map = t; }
 };
 
 /** A desk monitor whose screen is a DynTex; returns the screen texture. */
-const monitor = (parent: THREE.Object3D, x: number, y: number, z: number, kind: ScreenKind, w = 1.05, h = 0.66) => {
+export const monitor = (parent: THREE.Object3D, x: number, y: number, z: number, kind: ScreenKind, w = 1.05, h = 0.66) => {
   const dark = toon("#1e1f26");
   parent.add(mesh(new THREE.BoxGeometry(w + 0.06, h + 0.06, 0.05), dark, x, y, z));
   parent.add(mesh(new THREE.BoxGeometry(0.08, y - 0.78, 0.06), dark, x, (y + 0.78) / 2 - 0.02, z - 0.04));
@@ -118,7 +124,7 @@ const monitor = (parent: THREE.Object3D, x: number, y: number, z: number, kind: 
   dt.mesh = scr;
   return dt;
 };
-const desk = (parent: THREE.Object3D, x: number, z: number, w = 1.8, d = 0.8, wood = "#7a5a3e") => {
+export const desk = (parent: THREE.Object3D, x: number, z: number, w = 1.8, d = 0.8, wood = "#7a5a3e") => {
   const m = toon(wood);
   parent.add(mesh(new THREE.BoxGeometry(w, 0.05, d), m, x, 0.76, z));
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) parent.add(mesh(new THREE.BoxGeometry(0.05, 0.74, 0.05), m, x + sx * (w / 2 - 0.06), 0.37, z + sz * (d / 2 - 0.06)));
@@ -139,7 +145,9 @@ export class World {
   // present
   calendar!: DynTex; roomScreen!: DynTex; nightScreen!: DynTex; rowScreens: DynTex[] = []; codeScreen!: DynTex;
   lonely!: Actor; teacher!: Actor; teacherTex: THREE.Texture[] = []; coder!: Actor; coderTex: THREE.Texture[] = [];
-  windows!: THREE.InstancedMesh; winThr: number[] = []; winLit = -1;
+  windows!: THREE.InstancedMesh; winThr: number[] = []; winLit = -1; tops: [number, number, number][] = [];
+  /** extra per-frame posing for sets added from outside (milk.ts) */
+  hooks: ((st: Record<string, number>, cam: THREE.PerspectiveCamera, f: number) => void)[] = [];
 
   constructor() {
     this.skyMat = new THREE.ShaderMaterial({
@@ -329,6 +337,7 @@ export class World {
         if (gz === 0 && gx !== 0 && Math.abs(gx) < 2) continue;
         const w = 9 + r() * 4, h = gz === 0 && gx === 0 ? 16 : 10 + r() * 46;
         R.add(mesh(new THREE.BoxGeometry(w, h, 9), fac, x, h / 2, z - 4.5));
+        this.tops.push([x, h, z - 4.5]);
         const cols = Math.floor(w / 1.8), rows = Math.floor((h - 2) / 2.2);
         for (let c = 0; c < cols; c++) for (let rr = 0; rr < rows; rr++) wins.push([x - w / 2 + 1.2 + c * 1.8, 1.8 + rr * 2.2, z + 0.02]);
       }
@@ -513,5 +522,6 @@ export class World {
       }
       this.windows.instanceColor!.needsUpdate = true;
     }
+    for (const h of this.hooks) h(st, cam, f);
   }
 }
