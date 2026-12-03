@@ -3,6 +3,7 @@
 // chain and archive-print look as the letters; the present is a faded archive photograph, 2140 is gold (the seal).
 // Captions in the ZACKD layout: one or two big words in the lower middle, the whole sentence small at the top.
 import React from "react";
+import { continueRender, delayRender } from "remotion";
 import { AbsoluteFill, Audio, staticFile, useCurrentFrame } from "remotion";
 import { ThreeCanvas } from "@remotion/three";
 import { Inner, ArchivePrint, Shot, pickShot, smooth, ease, lerp, L3, ramp, clamp01 } from "./Elian";
@@ -20,15 +21,27 @@ const E = [...LINES.map((l) => l[0]), DUR];
 
 /** The big words of each line, ZACKD style: the key words only, spread evenly over the line. */
 const BIG: string[][] = [
-  ["YOUR HOUSE", "ORDERED MILK"], ["YOU DIDN'T", "ASK IT"], ["DIDN'T NOTICE"], ["YOUR FRIDGE", "TALKED", "SUPERMARKET"],
-  ["GROCERIES", "ARRIVED"], ["YOUR DOCTOR"], ["APPOINTMENT"], ["YOUR FRIEND"], ["DINNER", "PLANNED"],
-  ["MILLIONS", "OF CONVERSATIONS", "EVERY SECOND"], ["NO HUMAN", "HEARD THEM"], ["USING", "AN APP"], ["A SECOND", "NERVOUS SYSTEM"],
-  ["PEOPLE", "OF 2026"], ["NOT A ROBOT"], ["WITH MILK"],
+  ["YOUR HOUSE", "ORDERED *MILK*"], ["YOU DIDN'T", "*ASK* IT"], ["DIDN'T *NOTICE*"], ["YOUR FRIDGE", "TALKED", "*SUPERMARKET*"],
+  ["*GROCERIES*", "ARRIVED"], ["YOUR *DOCTOR*"], ["*APPOINTMENT*"], ["YOUR *FRIEND*"], ["*DINNER*", "PLANNED"],
+  ["*MILLIONS*", "OF CONVERSATIONS", "EVERY SECOND"], ["NO *HUMAN*", "HEARD THEM"], ["USING", "AN *APP*"], ["A SECOND", "*NERVOUS SYSTEM*"],
+  ["PEOPLE", "OF *2026*"], ["NOT A *ROBOT*"], ["WITH *MILK*"],
 ];
 const CHUNKS = LINES.flatMap(([a, b, line], i) => {
   const groups = BIG[i], d = (b - a) / groups.length;
   return groups.map((text, k) => ({ a: a + k * d, b: k === groups.length - 1 ? b + 0.3 : a + (k + 1) * d, text, line }));
 });
+
+/** The channel's caption font (Anton, SIL OFL), loaded once before the first frame. */
+const ANTON = "AntonOurWay";
+if (typeof document !== "undefined" && !(document as unknown as { _anton?: boolean })._anton) {
+  (document as unknown as { _anton?: boolean })._anton = true;
+  const h = delayRender("caption font");
+  new FontFace(ANTON, `url(${staticFile("fonts/Anton-Regular.ttf")})`).load().then((f) => { document.fonts.add(f); continueRender(h); }).catch(() => continueRender(h));
+}
+const THREAD_CYAN = "#6eebff";
+/** "ORDERED *MILK*": the starred word in the thread's cyan. */
+const colored = (text: string) => text.split(/(\*[^*]+\*)/).filter(Boolean).map((p, i) =>
+  p.startsWith("*") ? <span key={i} style={{ color: THREAD_CYAN }}>{p.slice(1, -1)}</span> : <span key={i}>{p}</span>);
 
 const bounce = (t: number, at: number, d = 0.3) => (t < at ? 0 : Math.max(0, 1 - (t - at) / d) * Math.sin(ramp(t, at, at + d) * Math.PI));
 
@@ -119,8 +132,8 @@ const Captions: React.FC<{ t: number }> = ({ t }) => {
           WebkitTextStroke: "6px #0b0a0c", paintOrder: "stroke fill" }}>{c.line}</div>
       </AbsoluteFill>
       <AbsoluteFill style={{ justifyContent: "flex-start", alignItems: "center", paddingTop: 1210 }}>
-        <div style={{ fontFamily: SANS, fontWeight: 900, fontSize: 112, color: "#ffffff", textAlign: "center", maxWidth: 960, lineHeight: 1.0,
-          WebkitTextStroke: "16px #0b0a0c", paintOrder: "stroke fill", transform: `scale(${pop})`, letterSpacing: 1 }}>{c.text}</div>
+        <div style={{ fontFamily: `${ANTON}, ${SANS}`, fontWeight: 400, fontSize: 138, color: "#ffffff", textAlign: "center", maxWidth: 980, lineHeight: 1.0,
+          WebkitTextStroke: "16px #0b0a0c", paintOrder: "stroke fill", transform: `scale(${pop})`, letterSpacing: 2 }}>{colored(c.text)}</div>
       </AbsoluteFill>
     </>
   );
