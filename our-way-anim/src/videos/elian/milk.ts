@@ -11,7 +11,7 @@ import { DynTex, rng, SANS, wallTex } from "./paint";
 import { drawWomanCoffee, drawHandPhone, drawRobotToy } from "./figures";
 
 type G = CanvasRenderingContext2D;
-const CYAN: [number, number, number] = [0.45, 2.4, 2.9];
+const CYAN: [number, number, number] = [0.08, 1.25, 1.9];
 
 const canvasTex = (w: number, h: number, draw: (g: G) => void) => {
   const c = document.createElement("canvas");
@@ -34,7 +34,7 @@ class Thread {
     this.mesh = new THREE.Mesh(geo, glow(...color));
     this.mesh.layers.set(NOINK);
     parent.add(this.mesh);
-    this.head = softPlane(headSize, headSize, radialTex("rgba(220,255,255,1)", "rgba(80,220,255,0)"), "#ffffff", 1);
+    this.head = softPlane(headSize, headSize, radialTex("rgba(150,240,255,0.9)", "rgba(40,200,255,0)"), "#ffffff", 1);
     parent.add(this.head);
     this.set(0);
   }
@@ -287,10 +287,10 @@ export class Milk {
     this.lights = [winLights(M, [-0.9, 0, 0.9], 0.9), winLights(C, [-0.7, 0.7], 1.2), winLights(F, [-0.6, 0.6], 1.2)];
     // the thread: out of the house wall, down into the soil just behind the cut face, along under the road
     const y = -1.3, z = 4.03;
-    this.sThread = new Thread(R, [[-6, 1.6, 1.95], [-6, 0.6, 3.4], [-6, -0.2, z], [-5.3, y, z], [-2, y, z], [2, y, z], [7, y, z], [12, y, z], [14, y, z]], 0.06, CYAN, 240, 0.9);
+    this.sThread = new Thread(R, [[-6, 1.6, 1.95], [-6, 0.6, 3.4], [-6, -0.2, z], [-5.3, y, z], [-2, y, z], [2, y, z], [7, y, z], [12, y, z], [14, y, z]], 0.06, CYAN, 240, 0.4);
     for (const x of [1, 6, 11]) {
-      this.risers.push(new Thread(R, [[x, y, z], [x, -0.5, z], [x, -0.05, 3.9], [x, 0.12, 3.2], [x, 0.4, 1.95]], 0.06, CYAN, 60, 0.9));
-      this.nodes.push(node(R, x, 0.6, 2.0, 1.8));
+      this.risers.push(new Thread(R, [[x, y, z], [x, -0.5, z], [x, -0.05, 3.9], [x, 0.12, 3.2], [x, 0.4, 1.95]], 0.06, CYAN, 60, 0.4));
+      this.nodes.push(node(R, x, 1.0, 2.0, 1.1));
     }
     // the delivery box that lands at the house door
     this.box = new THREE.Group();

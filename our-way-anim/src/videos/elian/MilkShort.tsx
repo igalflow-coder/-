@@ -23,7 +23,7 @@ const E = [...LINES.map((l) => l[0]), DUR];
 const BIG: string[][] = [
   ["YOUR HOUSE", "ORDERED *MILK*"], ["YOU DIDN'T", "*ASK* IT"], ["DIDN'T *NOTICE*"], ["YOUR FRIDGE", "TALKED", "*SUPERMARKET*"],
   ["*GROCERIES*", "ARRIVED"], ["YOUR *DOCTOR*"], ["*APPOINTMENT*"], ["YOUR *FRIEND*"], ["*DINNER*", "PLANNED"],
-  ["*MILLIONS*", "OF CONVERSATIONS", "EVERY SECOND"], ["NO *HUMAN*", "HEARD THEM"], ["USING", "AN *APP*"], ["A SECOND", "*NERVOUS SYSTEM*"],
+  ["*MILLIONS*", "CONVERSATIONS", "EVERY SECOND"], ["NO *HUMAN*", "HEARD THEM"], ["USING", "AN *APP*"], ["A SECOND", "*NERVOUS SYSTEM*"],
   ["PEOPLE", "OF *2026*"], ["NOT A *ROBOT*"], ["WITH *MILK*"],
 ];
 const CHUNKS = LINES.flatMap(([a, b, line], i) => {
@@ -128,7 +128,7 @@ const Captions: React.FC<{ t: number }> = ({ t }) => {
   return (
     <>
       <AbsoluteFill style={{ justifyContent: "flex-start", alignItems: "center", paddingTop: 250 }}>
-        <div style={{ fontFamily: SANS, fontWeight: 600, fontSize: 42, color: "#ffffff", textAlign: "center", maxWidth: 880, lineHeight: 1.2,
+        <div style={{ fontFamily: SANS, fontWeight: 600, fontSize: 38, color: "#ffffff", textAlign: "center", maxWidth: 1020, lineHeight: 1.2,
           WebkitTextStroke: "6px #0b0a0c", paintOrder: "stroke fill" }}>{c.line}</div>
       </AbsoluteFill>
       <AbsoluteFill style={{ justifyContent: "flex-start", alignItems: "center", paddingTop: 1210 }}>
