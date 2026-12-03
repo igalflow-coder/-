@@ -61,7 +61,8 @@ shopA = mat('shopA', (0.96,0.55,0.25), 0.6)
 shopB = mat('shopB', (0.90,0.92,0.95), 0.6)
 shopC = mat('shopC', (0.55,0.70,0.85), 0.6)
 red   = mat('red', (0.85,0.12,0.12), 0.5)
-cyan  = mat('cyan', (0.1,0.9,1.0), 0.3, emit=(0.15,0.85,1.0), strength=20)
+# AI thread: saturated cyan with a modest emission (a high strength clips to white); the halo comes from the compositor glare
+cyan  = mat('cyan', (0.1,0.75,1.0), 0.3, emit=(0.1,0.75,1.0), strength=4)
 
 # ground with cutaway soil block (front face at y=-3)
 box('grass', (2,6,-0.05), (34,18,0.1), grass, 0)
@@ -105,6 +106,7 @@ sphere('chest', (WX,WY,1.85), 0.34, robe, (1,0.85,0.8))
 sphere('head', (WX,WY,2.35), 0.27, skin)
 sphere('hairback', (WX-0.05,WY,2.42), 0.28, hair, (1.0,1.02,0.95))
 sphere('bun', (WX-0.22,WY,2.6), 0.14, hair)
+sphere('nose', (WX+0.27,WY,2.32), 0.045, skin)   # a small nose so the profile reads as a face turned to the window
 cyl('arm', (WX+0.25,WY-0.15,1.65), 0.08, 0.55, robe, (math.radians(70),0,math.radians(20)))
 cyl('mug', (WX+0.45,WY-0.35,1.78), 0.09, 0.18, mug)
 # trees
@@ -130,8 +132,10 @@ def thread(name, pts, bevel=0.05):
     cu.bevel_depth = bevel; cu.bevel_resolution = 4
     ob = bpy.data.objects.new(name, cu); sc.collection.objects.link(ob)
     ob.data.materials.append(cyan); return ob
+# the spark: a small glowing point at the fridge door light, where the thread is born
+spark = sphere('spark', (FX+0.3,FY-0.62,1.4), 0.05, mat('sparkm', (0.1,0.75,1.0), 0.3, emit=(0.1,0.75,1.0), strength=8))
 main = [(FX+0.3,FY-0.7,1.4),(HX,HY+0.6,1.9),(HX+3.0,HY+0.15,1.8),(HX+3.7,HY,1.2),(HX+3.7,0.5,0.1),(HX+3.7,-3.1,-0.6),(-2,-3.1,-1.3),(2,-3.1,-1.3),(7,-3.1,-1.3),(12,-3.1,-1.3)]
-threads = [thread('main', main)]
+threads = [thread('main', main, 0.03)]
 for x in (2,7,12):
     threads.append(thread(f'up{x}', [(x,-3.1,-1.3),(x,-3.1,-0.4),(x,-2.0,0.3),(x,1.5,0.15),(x,3.5,0.4),(x,3.5,0.9)], 0.035))
     sphere(f'node{x}', (x,-3.1,-1.3), 0.16, cyan)
