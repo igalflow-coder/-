@@ -246,15 +246,17 @@ const Titles: React.FC<{ t: number; vertical: boolean }> = ({ t, vertical }) => 
 const setup = (w: World) => { const m = new Milk(w); (w as MilkWorld).milk = m; new Ep2(w, m); };
 
 const SHOTS_NOW = SHOTS.map((x) => ({ ...x, past: false }));
+/** vertical: a wider lens, so what the 16:9 shot keeps in the middle still fits the narrow frame */
+const SHOTS_V = SHOTS.map((x) => ({ ...x, cam: (u: number, t: number) => { const c = x.cam(u, t); return { ...c, fov: Math.min(78, c.fov * 1.45) }; } }));
 type Cap = { a: number; b: number; text: string; key: string };
 /** One picture of the episode at episode time t (f = the real frame, for grain and dust). */
-const Frame: React.FC<{ t: number; f: number; vertical: boolean; clean: boolean; vivid: boolean; cap?: Cap | null }> = ({ t, f, vertical, clean, vivid, cap }) => {
+const Frame: React.FC<{ t: number; f: number; vertical: boolean; clean: boolean; vivid: boolean; cap?: Cap | null; noFlash?: boolean }> = ({ t, f, vertical, clean, vivid, cap, noFlash }) => {
   LETTER.no = 5; LETTER.label = "To the people of 2026";
   const { width, height } = useVideoConfig();
-  const shots = vivid ? SHOTS_NOW : SHOTS;
+  const shots = vivid ? SHOTS_NOW : vertical ? SHOTS_V : SHOTS;
   const s = shots.find((x) => t >= x.a && t < x.b) ?? shots[shots.length - 1];
   let flash = 0;
-  for (let i = 1; i < SHOTS.length; i++) if (SHOTS[i].past !== SHOTS[i - 1].past) { const d = Math.abs(t - SHOTS[i].a); if (d < 0.22) flash = Math.max(flash, 0.55 * (1 - d / 0.22)); }
+  if (!noFlash) for (let i = 1; i < SHOTS.length; i++) if (SHOTS[i].past !== SHOTS[i - 1].past) { const d = Math.abs(t - SHOTS[i].a); if (d < 0.22) flash = Math.max(flash, 0.55 * (1 - d / 0.22)); }
   return (
     <AbsoluteFill style={{ background: "#000" }}>
       <AbsoluteFill>
@@ -302,7 +304,7 @@ const seg = (a: number, b: number, padA = 0.12, padB = 0.25): Seg => ({ from: Lt
 export const SHORTS: Record<string, Seg[]> = {
   // 1. "A century in one breath": hook over the gadgets and the wall of videos, then the speed section
   century: [
-    { from: 77.95, to: 83.95, hook: [{ a: 0, b: 1.4, text: "Your great-grandparents", key: "great-grandparents" }, { a: 1.4, b: 3.55, text: "had a hundred years", key: "hundred" },
+    { from: 78.6, to: 84.6, hook: [{ a: 0, b: 1.4, text: "Your great-grandparents", key: "great-grandparents" }, { a: 1.4, b: 3.55, text: "had a hundred years", key: "hundred" },
       { a: 3.55, b: 4.4, text: "to get used to it", key: "used" }, { a: 4.4, b: 6.0, text: "You had about five", key: "five" }] },
     seg(29, 31), seg(32, 34), seg(35, 37, 0.12, 0.6),
   ],
@@ -313,18 +315,19 @@ export const SHORTS: Record<string, Seg[]> = {
     seg(89, 91), seg(102, 106), seg(108, 110, 0.12, 0.7),
   ],
   // 3. "The third mirror" (the strange one): the reveal first, then the moments, the net, the mirror
-  mirror: [seg(74, 77), seg(67, 67), seg(69, 70), seg(59, 61), seg(79, 82, 0.12, 0.6)],
+  mirror: [seg(69, 70), seg(74, 77), seg(59, 61), seg(79, 82, 0.12, 0.6)],
 };
 export const shortLen = (k: string) => SHORTS[k].reduce((s, x) => s + (x.to - x.from), 0);
 export const shortFrames = (k: string) => Math.round(shortLen(k) * FPS);
 
 export const Ep2Short: React.FC<{ which: string }> = ({ which }) => {
   const f = useCurrentFrame(), tau = f / FPS;
-  let acc = 0, t = 0, cap: Cap | null | undefined = undefined;
+  let acc = 0, t = 0, cap: Cap | null | undefined = undefined, edge = false;
   for (const sg of SHORTS[which]) {
     const d = sg.to - sg.from;
     if (tau < acc + d || sg === SHORTS[which][SHORTS[which].length - 1]) {
       t = sg.from + (tau - acc);
+      edge = tau - acc < 0.25 || acc + d - tau < 0.25;
       if (sg.hook) { const h = sg.hook.find((x) => tau - acc >= x.a && tau - acc < x.b); cap = h ? { ...h, a: h.a + acc, b: h.b + acc } : null; }
       break;
     }
@@ -332,7 +335,7 @@ export const Ep2Short: React.FC<{ which: string }> = ({ which }) => {
   }
   return (
     <AbsoluteFill>
-      <Frame t={t} f={f} vertical clean={false} vivid={false} cap={cap} />
+      <Frame t={t} f={f} vertical clean={false} vivid={false} cap={cap} noFlash={edge} />
       <Audio src={staticFile(`voice/ep2_short_${which}.mp3`)} />
     </AbsoluteFill>
   );
