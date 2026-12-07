@@ -115,7 +115,8 @@ for (let i = 0; i < N; i++) {
   const v = i < voice.length ? voice[i] : 0, a = Math.abs(v);
   env = a > env ? env + 0.004 * (a - env) : env + 0.00005 * (a - env);
   const duck = 1 - Math.min(0.55, env * 6);
-  mixL[i] = v * 0.95 + outL[i] * duck; mixR[i] = v * 0.95 + outR[i] * duck;
+  const vv = process.env.MUSIC_ONLY ? 0 : v * 0.95;
+  mixL[i] = vv + outL[i] * duck; mixR[i] = vv + outR[i] * duck;
 }
 const buf = Buffer.alloc(44 + N * 4);
 buf.write("RIFF", 0); buf.writeUInt32LE(36 + N * 4, 4); buf.write("WAVEfmt ", 8); buf.writeUInt32LE(16, 16); buf.writeUInt16LE(1, 20); buf.writeUInt16LE(2, 22);

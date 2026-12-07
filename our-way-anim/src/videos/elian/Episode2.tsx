@@ -245,29 +245,95 @@ const Titles: React.FC<{ t: number; vertical: boolean }> = ({ t, vertical }) => 
 
 const setup = (w: World) => { const m = new Milk(w); (w as MilkWorld).milk = m; new Ep2(w, m); };
 
-export const Episode2: React.FC<{ vertical?: boolean }> = ({ vertical = false }) => {
+const SHOTS_NOW = SHOTS.map((x) => ({ ...x, past: false }));
+type Cap = { a: number; b: number; text: string; key: string };
+/** One picture of the episode at episode time t (f = the real frame, for grain and dust). */
+const Frame: React.FC<{ t: number; f: number; vertical: boolean; clean: boolean; vivid: boolean; cap?: Cap | null }> = ({ t, f, vertical, clean, vivid, cap }) => {
   LETTER.no = 5; LETTER.label = "To the people of 2026";
-  const f = useCurrentFrame();
   const { width, height } = useVideoConfig();
-  const t = f / FPS;
-  const s = SHOTS.find((x) => t >= x.a && t < x.b) ?? SHOTS[SHOTS.length - 1];
-  // a short gold flash wherever the film crosses between 2026 and 2140
+  const shots = vivid ? SHOTS_NOW : SHOTS;
+  const s = shots.find((x) => t >= x.a && t < x.b) ?? shots[shots.length - 1];
   let flash = 0;
   for (let i = 1; i < SHOTS.length; i++) if (SHOTS[i].past !== SHOTS[i - 1].past) { const d = Math.abs(t - SHOTS[i].a); if (d < 0.22) flash = Math.max(flash, 0.55 * (1 - d / 0.22)); }
   return (
     <AbsoluteFill style={{ background: "#000" }}>
       <AbsoluteFill>
         <ThreeCanvas width={width} height={height} shadows gl={{ antialias: false, stencil: false, toneMappingExposure: 1.0 }} camera={{ fov: 40, near: 0.05, far: 2000 }}>
-          <Inner shots={SHOTS} setup={setup} pastGrain={0.04} />
+          <Inner shots={shots} setup={setup} pastGrain={0.04} time={t} frame={f} />
         </ThreeCanvas>
       </AbsoluteFill>
       {s.past && <AbsoluteFill style={{ opacity: 0.4 }}>
         <div style={{ width: 1080, height: 1920, transformOrigin: "0 0", transform: `scale(${width / 1080}, ${height / 1920})` }}><ArchivePrint f={f} /></div>
       </AbsoluteFill>}
       {flash > 0 && <AbsoluteFill style={{ background: "radial-gradient(circle at 50% 45%, #fffaf0 0%, #ffd890 50%, #c88a30 100%)", opacity: flash }} />}
-      <Titles t={t} vertical={vertical} />
-      <Captions t={t} vertical={vertical} />
+      {!clean && <Titles t={t} vertical={vertical} />}
+      {!clean && cap === undefined && <Captions t={t} vertical={vertical} />}
+      {!clean && cap && <HookCap c={cap} t={f / FPS} vertical={vertical} />}
+    </AbsoluteFill>
+  );
+};
+const HookCap: React.FC<{ c: Cap; t: number; vertical: boolean }> = ({ c, t, vertical }) => {
+  const age = (t - c.a) * FPS, pop = age < 3 ? 0.84 + 0.055 * age : 1;
+  return (
+    <AbsoluteFill style={{ justifyContent: "flex-start", alignItems: "center", paddingTop: vertical ? 1210 : 800 }}>
+      <div style={{ fontFamily: `${ANTON}, ${SANS}`, fontSize: vertical ? 138 : 104, color: "#ffffff", textAlign: "center", maxWidth: vertical ? 980 : 1500, lineHeight: 1.0,
+        WebkitTextStroke: vertical ? "16px #0b0a0c" : "13px #0b0a0c", paintOrder: "stroke fill", transform: `scale(${pop})`, letterSpacing: 2, textTransform: "uppercase" }}>
+        {c.text.split(" ").map((w, i) => <span key={i} style={{ color: w.toLowerCase() === c.key.toLowerCase() ? CYAN_TXT : undefined }}>{(i ? " " : "") + w}</span>)}
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+export const Episode2: React.FC<{ vertical?: boolean; clean?: boolean; vivid?: boolean }> = ({ vertical = false, clean = false, vivid = false }) => {
+  const f = useCurrentFrame();
+  return (
+    <AbsoluteFill>
+      <Frame t={f / FPS} f={f} vertical={vertical} clean={clean} vivid={vivid} />
       <Audio src={staticFile("voice/ep2_episode.mp3")} />
+    </AbsoluteFill>
+  );
+};
+
+// ------------------------------------------------------------------ the shorts, re-cut from the episode (vertical)
+/** a piece of the film: episode time [from, to]; hook = the new hook line plays over it, with its own captions */
+type Seg = { from: number; to: number; hook?: Cap[] };
+const Lt = (i: number) => LN[i][0], Le = (i: number) => LN[i][1];
+const seg = (a: number, b: number, padA = 0.12, padB = 0.25): Seg => ({ from: Lt(a) - padA, to: Le(b) + padB });
+export const SHORTS: Record<string, Seg[]> = {
+  // 1. "A century in one breath": hook over the gadgets and the wall of videos, then the speed section
+  century: [
+    { from: 77.95, to: 83.95, hook: [{ a: 0, b: 1.4, text: "Your great-grandparents", key: "great-grandparents" }, { a: 1.4, b: 3.55, text: "had a hundred years", key: "hundred" },
+      { a: 3.55, b: 4.4, text: "to get used to it", key: "used" }, { a: 4.4, b: 6.0, text: "You had about five", key: "five" }] },
+    seg(29, 31), seg(32, 34), seg(35, 37, 0.12, 0.6),
+  ],
+  // 2. "Call your mother yourself": hook over the helper's chat, then the shadow and the longing
+  mother: [
+    { from: 216.1, to: 221.4, hook: [{ a: 0, b: 1.9, text: "I found a message", key: "message" }, { a: 1.9, b: 3.1, text: "in our archive", key: "archive" },
+      { a: 3.1, b: 4.3, text: "From a son to his mother", key: "mother" }, { a: 4.3, b: 5.3, text: "He never wrote it", key: "never" }] },
+    seg(89, 91), seg(102, 106), seg(108, 110, 0.12, 0.7),
+  ],
+  // 3. "The third mirror" (the strange one): the reveal first, then the moments, the net, the mirror
+  mirror: [seg(74, 77), seg(67, 67), seg(69, 70), seg(59, 61), seg(79, 82, 0.12, 0.6)],
+};
+export const shortLen = (k: string) => SHORTS[k].reduce((s, x) => s + (x.to - x.from), 0);
+export const shortFrames = (k: string) => Math.round(shortLen(k) * FPS);
+
+export const Ep2Short: React.FC<{ which: string }> = ({ which }) => {
+  const f = useCurrentFrame(), tau = f / FPS;
+  let acc = 0, t = 0, cap: Cap | null | undefined = undefined;
+  for (const sg of SHORTS[which]) {
+    const d = sg.to - sg.from;
+    if (tau < acc + d || sg === SHORTS[which][SHORTS[which].length - 1]) {
+      t = sg.from + (tau - acc);
+      if (sg.hook) { const h = sg.hook.find((x) => tau - acc >= x.a && tau - acc < x.b); cap = h ? { ...h, a: h.a + acc, b: h.b + acc } : null; }
+      break;
+    }
+    acc += d;
+  }
+  return (
+    <AbsoluteFill>
+      <Frame t={t} f={f} vertical clean={false} vivid={false} cap={cap} />
+      <Audio src={staticFile(`voice/ep2_short_${which}.mp3`)} />
     </AbsoluteFill>
   );
 };

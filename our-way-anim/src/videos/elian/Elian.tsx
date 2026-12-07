@@ -105,9 +105,10 @@ const tmp = new THREE.Vector3(), fwd = new THREE.Vector3();
 export const FW: { p: V3 } = { p: [0, 7.5, -4] };
 
 /** The 3D world plus the post chain, posed by the shot list for the current frame. */
-export const Inner: React.FC<{ shots?: Shot[]; setup?: (w: World) => void; pastGrain?: number }> = ({ shots = SHOTS, setup, pastGrain = 0.075 }) => {
-  const f = useCurrentFrame();
-  const t = f / FPS;
+export const Inner: React.FC<{ shots?: Shot[]; setup?: (w: World) => void; pastGrain?: number; time?: number; frame?: number }> = ({ shots = SHOTS, setup, pastGrain = 0.075, time, frame }) => {
+  const cf = useCurrentFrame();
+  const f = frame ?? cf;
+  const t = time ?? f / FPS;
   const { camera, scene } = useThree();
   const world = useMemo(() => { const w = new World(); FW.p = w.firstWindow; setup?.(w); return w; }, []);
   const fx = useMemo(() => ({
