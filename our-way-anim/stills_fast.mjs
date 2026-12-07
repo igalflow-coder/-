@@ -1,0 +1,16 @@
+import { bundle } from "@remotion/bundler";
+import { renderStill, selectComposition, openBrowser } from "@remotion/renderer";
+import path from "node:path";
+const [prefix, frames, scale = "0.5"] = process.argv.slice(2);
+const browserExecutable = process.env.CHROME || "C:/Program Files/Google/Chrome/Application/chrome.exe";
+const chromiumOptions = { gl: process.env.GL || "angle" };
+const serveUrl = await bundle({ entryPoint: path.resolve("src/index.ts"), publicDir: path.resolve("public") });
+const puppeteerInstance = await openBrowser("chrome", { browserExecutable, chromiumOptions });
+const composition = await selectComposition({ serveUrl, id: process.env.COMP || "Episode2", browserExecutable, chromiumOptions, puppeteerInstance });
+const onBrowserLog = (l) => { if (l.type === "error") console.log(`[${l.type}]`, l.text.slice(0, 300)); };
+for (const f of frames.split(",").map(Number)) {
+  const t0 = Date.now();
+  await renderStill({ composition, serveUrl, frame: f, output: `${prefix}${String(f).padStart(5, "0")}.jpg`, imageFormat: "jpeg", jpegQuality: 85, scale: Number(scale), puppeteerInstance, chromiumOptions, timeoutInMilliseconds: 300000, onBrowserLog });
+  console.log("still", f, ((Date.now() - t0) / 1000).toFixed(1) + "s");
+}
+await puppeteerInstance.close({ silent: true });

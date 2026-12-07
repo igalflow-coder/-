@@ -4,16 +4,16 @@
 import { INK } from "../buddha/figures";
 
 type G = CanvasRenderingContext2D;
-const fillInk = (g: G, fill: string, w = 7) => {
+export const fillInk = (g: G, fill: string, w = 7) => {
   g.fillStyle = fill; g.fill();
   g.strokeStyle = INK; g.lineWidth = w; g.lineJoin = "round"; g.lineCap = "round"; g.stroke();
 };
-const line = (g: G, pts: [number, number][], color = INK, w = 4) => {
+export const line = (g: G, pts: [number, number][], color = INK, w = 4) => {
   g.beginPath(); g.moveTo(pts[0][0], pts[0][1]);
   for (let i = 1; i < pts.length; i++) g.lineTo(pts[i][0], pts[i][1]);
   g.strokeStyle = color; g.lineWidth = w; g.lineCap = "round"; g.lineJoin = "round"; g.stroke();
 };
-const shade = (g: G, x: number, w: number, color = "rgba(20,15,40,0.28)") => { g.save(); g.clip(); g.fillStyle = color; g.fillRect(x, 0, w, 1000); g.restore(); };
+export const shade = (g: G, x: number, w: number, color = "rgba(20,15,40,0.28)") => { g.save(); g.clip(); g.fillStyle = color; g.fillRect(x, 0, w, 1000); g.restore(); };
 
 /** Elian from behind: long night-blue archivist's coat with a gold hem, silver hair tied low, hands behind the back.
  *  step 0..1 = walk cycle (feet and hem sway); 0 when standing. */

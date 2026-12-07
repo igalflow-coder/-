@@ -11,9 +11,9 @@ import { DynTex, rng, SANS, wallTex } from "./paint";
 import { drawWomanCoffee, drawHandPhone, drawRobotToy } from "./figures";
 
 type G = CanvasRenderingContext2D;
-const CYAN: [number, number, number] = [0.08, 1.25, 1.9];
+export const CYAN: [number, number, number] = [0.08, 1.25, 1.9];
 
-const canvasTex = (w: number, h: number, draw: (g: G) => void) => {
+export const canvasTex = (w: number, h: number, draw: (g: G) => void) => {
   const c = document.createElement("canvas");
   c.width = w; c.height = h;
   draw(c.getContext("2d")!);
@@ -24,7 +24,7 @@ const canvasTex = (w: number, h: number, draw: (g: G) => void) => {
 };
 
 /** A glowing tube along a curve that grows from its start: set(k) shows the first k (0..1) of it, with a spark at the head. */
-class Thread {
+export class Thread {
   mesh: THREE.Mesh; head: THREE.Mesh; curve: THREE.CatmullRomCurve3; per: number; segs: number;
   constructor(parent: THREE.Object3D, pts: [number, number, number][], r = 0.03, color = CYAN, segs = 160, headSize = 0.35) {
     this.curve = new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p)), false, "catmullrom", 0.2);
