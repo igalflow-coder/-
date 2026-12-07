@@ -7,6 +7,6 @@ const chromiumOptions = { gl: process.env.GL || "angle" };
 const serveUrl = await bundle({ entryPoint: path.resolve("src/index.ts"), publicDir: path.resolve("public") });
 const composition = await selectComposition({ serveUrl, id: process.env.COMP || "BuddhaPart1", browserExecutable, chromiumOptions });
 const t0 = Date.now();
-await renderMedia({ composition, serveUrl, codec: "h264", outputLocation: out, frameRange: [Number(from), Number(to)], scale: Number(scale), concurrency: Number(conc), browserExecutable, chromiumOptions, timeoutInMilliseconds: 300000,
+await renderMedia({ composition, serveUrl, codec: "h264", outputLocation: out, ...(process.env.CRF ? { crf: Number(process.env.CRF) } : {}), frameRange: [Number(from), Number(to)], scale: Number(scale), concurrency: Number(conc), browserExecutable, chromiumOptions, timeoutInMilliseconds: 300000,
   onProgress: ({ renderedFrames }) => { if (renderedFrames % 10 === 0) console.log("frames", renderedFrames, ((Date.now() - t0) / 1000).toFixed(0) + "s"); } });
 console.log("done", ((Date.now() - t0) / 1000).toFixed(1) + "s");
