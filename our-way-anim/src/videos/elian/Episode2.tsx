@@ -46,6 +46,8 @@ reuse(S(5), M[14]);                                  // Not with a robot.
 reuse(S(6), M[15]);                                  // With milk.
 // ===================================================================== 2. HELLO AGAIN (0:15)
 reuse(S(7), L1[0]);                                  // Hello again. It's Elian, from the Archive of the Future.
+add(S(7) + 1.15, "hall", "hall", false, mv([0.9, 1.7, -4.6], [0.6, 1.6, -6.8], [0, 1.3, -10.5], [0, 1.35, -10.5], 38, 5),
+  (k) => ({ walk: (k * 3) % 1, elianZ: -9.6 - k * 0.9, mirror: 0.6, halo: 0.35, sunZ: -10 }));   // ... It's Elian: close behind him, the mirror glowing ahead
 add(S(8), "hall", "hall", false, (u, t) => { const k = smooth(u); return C(L3([1.2, 2.2, -4.5], [0.45, 1.9, -9.3], k), [0, 1.85, -12], lerp(40, 44, k), [0, 1.85, -12], 6); },
   (k) => ({ elianZ: -10.5, mirror: 0.33 + 0.67 * ramp(k, 0.25, 0.9), halo: 0.3 + 0.5 * k, sunZ: -10 }));   // In my last letter ... learned to speak.
 reuse(S(9), L1[1]);                                  // Today I want to tell you what happened next.
