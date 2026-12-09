@@ -267,7 +267,7 @@ const Frame: React.FC<{ t: number; f: number; vertical: boolean; clean: boolean;
         </ThreeCanvas>
       </AbsoluteFill>
       {s.past && <AbsoluteFill style={{ opacity: 0.4 }}>
-        <div style={{ width: 1080, height: 1920, transformOrigin: "0 0", transform: `scale(${width / 1080}, ${height / 1920})` }}><ArchivePrint f={f} /></div>
+        <div style={{ position: "absolute", left: 0, top: 0, width: 1080, height: 1920, transformOrigin: "0 0", transform: `scale(${width / 1080}, ${height / 1920})` }}><ArchivePrint f={f} /></div>
       </AbsoluteFill>}
       {flash > 0 && <AbsoluteFill style={{ background: "radial-gradient(circle at 50% 45%, #fffaf0 0%, #ffd890 50%, #c88a30 100%)", opacity: flash }} />}
       {!clean && <Titles t={t} vertical={vertical} />}
