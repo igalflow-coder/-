@@ -308,7 +308,7 @@ export const SHORTS: Record<string, Seg[]> = {
   century: [
     { from: 78.6, to: 84.6, hook: [{ a: 0, b: 1.4, text: "Your great-grandparents", key: "great-grandparents" }, { a: 1.4, b: 3.55, text: "had a hundred years", key: "hundred" },
       { a: 3.55, b: 4.4, text: "to get used to it", key: "used" }, { a: 4.4, b: 6.0, text: "You had about five", key: "five" }] },
-    seg(29, 31), seg(32, 34), seg(35, 37, 0.12, 0.6),
+    seg(29, 30), seg(32, 34), seg(35, 37, 0.12, 0.6),
   ],
   // 2. "Call your mother yourself": hook over the helper's chat, then the shadow and the longing
   mother: [
@@ -316,8 +316,8 @@ export const SHORTS: Record<string, Seg[]> = {
       { a: 3.1, b: 4.3, text: "From a son to his mother", key: "mother" }, { a: 4.3, b: 5.3, text: "He never wrote it", key: "never" }] },
     seg(89, 91), seg(102, 106), seg(108, 110, 0.12, 0.7),
   ],
-  // 3. "The third mirror" (the strange one): the reveal first, then the moments, the net, the mirror
-  mirror: [seg(69, 70), seg(74, 77), seg(59, 61), seg(79, 82, 0.12, 0.6)],
+  // 3. "The third mirror": two strangers, the twist (the machines only traced the threads), the mirror. Max 30 s, loops.
+  mirror: [seg(69, 70), seg(74, 77), seg(79, 82, 0.12, 0.6)],
 };
 export const shortLen = (k: string) => SHORTS[k].reduce((s, x) => s + (x.to - x.from), 0);
 export const shortFrames = (k: string) => Math.round(shortLen(k) * FPS);
