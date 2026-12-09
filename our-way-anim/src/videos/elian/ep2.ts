@@ -159,7 +159,7 @@ const WORDS = ["write a poem for my mom", "fix my code", "are you still there?",
 const mirrorWords = (g: G, k: number, W: number, H: number) => {
   mirrorDraw(g, 0, W, H);
   g.textAlign = "center"; g.textBaseline = "middle";
-  const n = WORDS.length, top = H * 0.2, step = (H * 0.42) / (n - 1);
+  const n = WORDS.length, top = H * 0.17, step = (H * 0.34) / (n - 1);
   WORDS.forEach((w, i) => {
     const a = cl(k * (n + 1) - i);
     if (a <= 0) return;
