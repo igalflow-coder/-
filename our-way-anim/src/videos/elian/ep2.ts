@@ -154,8 +154,31 @@ const wallDraw = (g: G, v: number, W: number, H: number) => {
 };
 
 /** The glass of the mirror; above 1 the third mirror: cyan and gold threads drawing across it, white where they meet. */
+/** The second mirror, tidy: the words people typed in the 2020s, one per line, centred in the oval, appearing one by one. */
+const WORDS = ["write a poem for my mom", "fix my code", "are you still there?", "help me say I'm sorry", "explain it simply", "what should I do?", "good night"];
+const mirrorWords = (g: G, k: number, W: number, H: number) => {
+  mirrorDraw(g, 0, W, H);
+  g.textAlign = "center"; g.textBaseline = "middle";
+  const n = WORDS.length, top = H * 0.2, step = (H * 0.42) / (n - 1);
+  WORDS.forEach((w, i) => {
+    const a = cl(k * (n + 1) - i);
+    if (a <= 0) return;
+    const y = top + i * step;
+    // fit the line inside the oval at this height
+    const half = (W / 2) * Math.sqrt(Math.max(0, 1 - ((y - H / 2) / (H / 2)) ** 2)) * 0.82;
+    let size = i % 2 ? 40 : 46;
+    g.font = `italic ${size}px ${SERIF}`;
+    const tw = g.measureText(w).width;
+    if (tw > half * 2) { size = Math.floor(size * (half * 2) / tw); g.font = `italic ${size}px ${SERIF}`; }
+    g.shadowColor = "rgba(255,200,110,0.8)"; g.shadowBlur = 18;
+    g.fillStyle = `rgba(255,222,150,${a})`;
+    g.fillText(w, W / 2, y + (1 - a) * 12);
+  });
+  g.shadowBlur = 0;
+};
 const mirror3 = (g: G, v: number, W: number, H: number) => {
-  if (v <= 1) return mirrorDraw(g, v, W, H);
+  if (v > 0.6 && v <= 1) return mirrorWords(g, (v - 0.6) / 0.4, W, H);
+  if (v <= 1) return mirrorDraw(g, Math.min(v, 0.32), W, H);
   mirrorDraw(g, 0, W, H);
   const k = cl(v - 1), r = rng(314);
   const paths: [number, number][][] = [];
