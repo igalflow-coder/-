@@ -10,8 +10,11 @@ import { TestKeyboard, TOTAL as TK_TOTAL } from "./videos/elian/TestKeyboard";
 import { ElianLetter3, TOTAL as L3_TOTAL } from "./videos/elian/Letter3";
 import { MilkShortA, TOTAL as MILK_TOTAL } from "./videos/elian/MilkShort";
 import { Episode2, TOTAL as EP2_TOTAL, Ep2Short, shortFrames } from "./videos/elian/Episode2";
+import { Episode3, TOTAL as EP3_TOTAL, Ep3Short, shortFrames as ep3ShortFrames } from "./videos/elian/Episode3";
 export const RemotionRoot: React.FC = () => (
   <>
+    <Composition id="Episode3" component={Episode3} durationInFrames={EP3_TOTAL} fps={30} width={1920} height={1080} />
+    {["kinder", "watch", "guess"].map((k) => <Composition key={k} id={`Ep3Short-${k}`} component={Ep3Short} durationInFrames={ep3ShortFrames(k)} fps={30} width={1080} height={1920} defaultProps={{ which: k }} />)}
     <Composition id="Episode2" component={Episode2} durationInFrames={EP2_TOTAL} fps={30} width={1920} height={1080} />
     {["century", "mother", "mirror"].map((k) => <Composition key={k} id={`Ep2Short-${k}`} component={Ep2Short} durationInFrames={shortFrames(k)} fps={30} width={1080} height={1920} defaultProps={{ which: k }} />)}
     <Composition id="Episode2Vertical" component={Episode2} durationInFrames={EP2_TOTAL} fps={30} width={1080} height={1920} defaultProps={{ vertical: true }} />

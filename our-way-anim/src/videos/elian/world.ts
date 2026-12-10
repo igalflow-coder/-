@@ -11,7 +11,7 @@ import {
 } from "./paint";
 import { drawElianBack, drawTeacher, drawSeatedBack, drawChildBack, drawChildHands, drawHandTop } from "./figures";
 
-export type SetName = "desk" | "hall" | "cal" | "room" | "city" | "row" | "class" | "typing" | "page" | "kitchen" | "street" | "globe" | "timeline" | "net";
+export type SetName = "desk" | "hall" | "cal" | "room" | "city" | "row" | "class" | "typing" | "page" | "kitchen" | "street" | "globe" | "timeline" | "net" | "cabinet" | "ward" | "study";
 export const ORIGIN: Record<SetName, THREE.Vector3> = {
   desk: new THREE.Vector3(0, 0, 0),
   hall: new THREE.Vector3(400, 0, 0),
@@ -29,6 +29,10 @@ export const ORIGIN: Record<SetName, THREE.Vector3> = {
   // episode 2, "The Third Mirror" (built by ep2.ts)
   timeline: new THREE.Vector3(4800, 0, 0),
   net: new THREE.Vector3(5400, 0, 0),
+  // episode 3, "The One Thing We Couldn't Replace" (built by ep3.ts)
+  cabinet: new THREE.Vector3(5800, 0, 0),
+  ward: new THREE.Vector3(6200, 0, 0),
+  study: new THREE.Vector3(6600, 0, 0),
 };
 
 export type LookName = "desk" | "hall" | "day" | "night" | "city" | "office" | "bright" | "space";
