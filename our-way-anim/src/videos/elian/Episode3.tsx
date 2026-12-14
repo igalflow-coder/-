@@ -19,7 +19,13 @@ import SH from "../../../public/voice/ep3_shorts.json";
 export const FPS = 30;
 const T = TL as unknown as { dur: number; lines: [number, number, string, number][]; words: [number, number, string][] };
 export const DUR = T.dur;
-export const TOTAL = Math.round(DUR * FPS);
+/** the cold open of the long cut starts on the watch: the "kids hold this to their ear" hook plays first (PRE s) */
+export const PRE = 5.0;
+const PRE_SEGS: { a: number; b: number; from: number; cap: Cap[] }[] = [
+  { a: 0, b: 2.45, from: 162.62, cap: [{ a: 0, b: 0.85, text: "Kids in 2140", key: "2140" }, { a: 0.85, b: 1.85, text: "hold this", key: "hold" }, { a: 1.85, b: 2.45, text: "to their ear", key: "ear" }] },
+  { a: 2.45, b: 5.0, from: 160.4, cap: [{ a: 2.45, b: 2.6, text: "to their ear", key: "ear" }, { a: 2.6, b: 4.6, text: "and ask one question", key: "question" }] },
+];
+export const TOTAL = Math.round((DUR + PRE) * FPS);
 const LN = T.lines;
 /** cut time for line i */
 const S = (i: number) => (i === 0 ? 0 : LN[i][0] - 0.12);
@@ -297,11 +303,14 @@ const HookCap: React.FC<{ c: Cap; t: number; vertical: boolean }> = ({ c, t, ver
 };
 
 export const Episode3: React.FC<{ vertical?: boolean; clean?: boolean }> = ({ vertical = false, clean = false }) => {
-  const f = useCurrentFrame();
+  const f = useCurrentFrame(), tau = f / FPS;
+  const pre = PRE_SEGS.find((x) => tau < x.b && tau >= x.a);
+  const c = pre ? pre.cap.find((x) => tau >= x.a && tau < x.b) ?? null : undefined;
   return (
     <AbsoluteFill>
-      <Frame t={f / FPS} f={f} vertical={vertical} clean={clean} />
-      <Audio src={staticFile("voice/ep3_episode.mp3")} />
+      {pre ? <Frame t={pre.from + tau - pre.a} f={f} vertical={vertical} clean={clean} cap={c} noFlash />
+        : <Frame t={tau - PRE} f={f} vertical={vertical} clean={clean} />}
+      <Audio src={staticFile("voice/ep3_episode_full.mp3")} />
     </AbsoluteFill>
   );
 };
@@ -329,7 +338,15 @@ export const Ep3Short: React.FC<{ which: string }> = ({ which }) => {
   return (
     <AbsoluteFill>
       <Frame t={t} f={f} vertical clean={false} cap={cap} noFlash={edge} />
+      {tau > shortLen(which) - 1.3 && <FullLetter o={clamp01((tau - shortLen(which) + 1.3) / 0.25)} />}
       <Audio src={staticFile(`voice/ep3_short_${which}.mp3`)} />
     </AbsoluteFill>
   );
 };
+
+/** the last second of every short points to the long episode */
+const FullLetter: React.FC<{ o: number }> = ({ o }) => (
+  <AbsoluteFill style={{ justifyContent: "flex-start", alignItems: "center", paddingTop: 230, opacity: o }}>
+    <div style={{ ...GOLD, fontSize: 64, letterSpacing: 6, background: "rgba(10,8,6,0.55)", padding: "14px 34px", borderRadius: 10, border: "2px solid rgba(232,190,110,0.7)" }}>THE FULL LETTER &#9656;</div>
+  </AbsoluteFill>
+);
