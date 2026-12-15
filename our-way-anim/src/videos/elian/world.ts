@@ -11,7 +11,7 @@ import {
 } from "./paint";
 import { drawElianBack, drawTeacher, drawSeatedBack, drawChildBack, drawChildHands, drawHandTop } from "./figures";
 
-export type SetName = "desk" | "hall" | "cal" | "room" | "city" | "row" | "class" | "typing" | "page" | "kitchen" | "street" | "globe" | "timeline" | "net" | "cabinet" | "ward" | "study";
+export type SetName = "desk" | "hall" | "cal" | "room" | "city" | "row" | "class" | "typing" | "page" | "kitchen" | "street" | "globe" | "timeline" | "net" | "cabinet" | "ward" | "study" | "bedroom" | "hallway" | "vitrine";
 export const ORIGIN: Record<SetName, THREE.Vector3> = {
   desk: new THREE.Vector3(0, 0, 0),
   hall: new THREE.Vector3(400, 0, 0),
@@ -33,6 +33,10 @@ export const ORIGIN: Record<SetName, THREE.Vector3> = {
   cabinet: new THREE.Vector3(5800, 0, 0),
   ward: new THREE.Vector3(6200, 0, 0),
   study: new THREE.Vector3(6600, 0, 0),
+  // daily shorts, "an item from your home" (built by museum.ts)
+  bedroom: new THREE.Vector3(7000, 0, 0),
+  hallway: new THREE.Vector3(7400, 0, 0),
+  vitrine: new THREE.Vector3(7800, 0, 0),
 };
 
 export type LookName = "desk" | "hall" | "day" | "night" | "city" | "office" | "bright" | "space";

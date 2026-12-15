@@ -11,8 +11,10 @@ import { ElianLetter3, TOTAL as L3_TOTAL } from "./videos/elian/Letter3";
 import { MilkShortA, TOTAL as MILK_TOTAL } from "./videos/elian/MilkShort";
 import { Episode2, TOTAL as EP2_TOTAL, Ep2Short, shortFrames } from "./videos/elian/Episode2";
 import { Episode3, TOTAL as EP3_TOTAL, Ep3Short, shortFrames as ep3ShortFrames } from "./videos/elian/Episode3";
+import { DailyShort, dailyFrames } from "./videos/elian/DailyShort";
 export const RemotionRoot: React.FC = () => (
   <>
+    {["alarm", "keys", "magnets", "dog"].map((k) => <Composition key={k} id={`Daily-${k}`} component={DailyShort} durationInFrames={dailyFrames(k)} fps={30} width={1080} height={1920} defaultProps={{ which: k }} />)}
     <Composition id="Episode3" component={Episode3} durationInFrames={EP3_TOTAL} fps={30} width={1920} height={1080} />
     {["kinder", "watch", "guess"].map((k) => <Composition key={k} id={`Ep3Short-${k}`} component={Ep3Short} durationInFrames={ep3ShortFrames(k)} fps={30} width={1080} height={1920} defaultProps={{ which: k }} />)}
     <Composition id="Episode2" component={Episode2} durationInFrames={EP2_TOTAL} fps={30} width={1920} height={1080} />
