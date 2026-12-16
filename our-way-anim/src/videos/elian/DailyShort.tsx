@@ -80,9 +80,9 @@ export const DAILY: Record<string, Def> = {
       // 8. "The seventh was still there. Still locked. Still waiting for you.": the last door, warm light under it
       { a: W(44), b: W(55), set: "hallway", look: "day", past: true, cam: move([15.9, 1.5, 3.0], [15.5, 1.35, 2.0], [15, 1.1, -1.8], [15, 1.0, -1.8], 40, 4), state: () => ({ gone: 1, glow7: 1 }) },
       // 9. "We never found you.": the case again, kids at the glass
-      { a: W(55), b: W(59), set: "vitrine", look: "hall", past: false, cam: move([-0.3, 1.3, 4.0], [-0.4, 1.28, 3.4], CASE, CASE, 40, 4), state: () => ({ item: ITEM.keys, kids: 1 }) },
+      { a: W(55), b: W(62), set: "vitrine", look: "hall", past: false, cam: move([-0.5, 2.05, 0.95], [-0.55, 1.9, 0.72], [-0.6, 1.07, 0.0], [-0.6, 1.07, 0.0], 40, 9), state: () => ({ item: ITEM.keys }) },
       // 10. "Only the little metal teeth in your pocket.": back to the swinging keys (loop)
-      { a: W(59), b: 99, set: "hallway", look: "day", past: true, cam: move([-0.56, 1.01, -0.85], [-0.58, 1.0, -0.92], [-0.68, 0.97, -1.3], [-0.68, 0.97, -1.3], 36, 9), state: () => ({ swing: 1 }) },
+      { a: W(62), b: 99, set: "hallway", look: "day", past: true, cam: move([-0.56, 1.01, -0.85], [-0.58, 1.0, -0.92], [-0.68, 0.97, -1.3], [-0.68, 0.97, -1.3], 36, 9), state: () => ({ swing: 1 }) },
     ],
   },
   magnets: {
@@ -91,7 +91,7 @@ export const DAILY: Record<string, Def> = {
     spec: "You covered / a *cold* box / with tiny *pictures.* / Of *places* / you had been. / A *tower.* / A *beach.* / A *city* / you never / went *back* to. / In *2140,* / our *walls* / can show / any *place* / in the world. / *Nobody* / puts *anything* on them. / Your *fridge* / was the only *museum* / you ever / built *yourself.* / And you / *built* it... / out of / tiny *pictures.*",
     shots: (W) => [
       // 1. the fridge door full of tiny pictures; one more snaps on
-      { a: 0, b: W(8), set: "kitchen", look: "bright", past: true, cam: move([-2.0, 1.15, 1.0], [-2.0, 1.25, 0.2], [-2.0, 1.05, -2.0], [-2.0, 1.25, -2.0], 40, 3), state: (t) => ({ noWoman: 1, snap: ease(ramp(t, 0.1, 0.45)), snapAt: 0.45 }) },
+      { a: 0, b: W(8), set: "kitchen", look: "bright", past: true, cam: move([-0.4, 1.45, 0.9], [-0.85, 1.4, 0.15], [-2.0, 1.0, -2.2], [-2.0, 1.2, -2.1], 42, 3), state: (t) => ({ noWoman: 1, snap: ease(ramp(t, 0.1, 0.45)), snapAt: 0.45 }) },
       // 2. "Of places you had been.": a slow slide across them
       { a: W(8), b: W(13), set: "kitchen", look: "bright", past: true, cam: move([-2.25, 1.6, -1.3], [-1.75, 1.45, -1.3], [-2.25, 1.58, -1.96], [-1.75, 1.43, -1.96], 38, 9), state: () => ({ noWoman: 1 }) },
       // 3-5. "A tower." "A beach." "A city you never went back to.": one magnet each, very close
@@ -115,26 +115,26 @@ export const DAILY: Record<string, Def> = {
     spec: "Your *dog* / loved *everyone.* / *Except* / one *machine.* / In every home / we *studied,* / the dog *barked* / at the same / small *round* thing / that *cleaned* / the floor. / Then we read / the machine's *logs.* / It went *quiet* / when the dog *slept.* / It *waited.* / Every *day.* / It was the first / *friendship* / between your *machines* / and your *animals.* / Your dog / never *knew.* / Your dog / loved *everyone...* / except one *machine.*",
     shots: (W) => [
       // 1. the dog, tail going, already moving
-      { a: 0, b: W(4), set: "kitchen", look: "bright", past: true, cam: move([2.0, 0.45, 2.7], [2.1, 0.42, 2.4], [2.45, 0.38, 1.6], [2.45, 0.36, 1.6], 38, 7), state: () => ({ noWoman: 1, dog: 0 }) },
+      { a: 0, b: W(4), set: "kitchen", look: "bright", past: true, cam: move([2.6, 0.5, 3.7], [2.6, 0.46, 3.4], [2.6, 0.33, 1.6], [2.6, 0.33, 1.6], 38, 6), state: () => ({ noWoman: 1, dog: 0 }) },
       // 2. "Except one machine.": the round machine rolls in; the dog freezes
-      { a: W(4), b: W(7), set: "kitchen", look: "bright", past: true, cam: still([2.8, 0.5, 4.0], [2.8, 0.25, 1.4], 40, 4), state: (t) => ({ noWoman: 1, dog: 0, bx: lerp(4.0, 3.15, ease(ramp(t, W(4), W(6)))), bz: 1.3, brot: -0.4 }) },
+      { a: W(4), b: W(7), set: "kitchen", look: "bright", past: true, cam: still([2.9, 0.55, 4.5], [2.9, 0.27, 1.4], 40, 3), state: (t) => ({ noWoman: 1, dog: 0, bx: lerp(4.1, 3.2, ease(ramp(t, W(4), W(6)))), bz: 1.3, brot: -0.4 }) },
       // 3. "In every home we studied,": the gold room, the machine in its case
       { a: W(7), b: W(12), set: "vitrine", look: "hall", past: false, cam: WIDE, state: () => ({ item: ITEM.vacuum }) },
       // 4. "the dog barked at the same small round thing that cleaned the floor.": barking, the machine backs off
-      { a: W(12), b: W(25), set: "kitchen", look: "bright", past: true, cam: move([2.8, 0.6, 4.1], [2.8, 0.55, 3.6], [2.8, 0.3, 1.4], [2.8, 0.3, 1.4], 42, 4), state: (t) => ({ noWoman: 1, dog: 1, bx: 3.15 + 0.25 * ease(ramp(t, W(16), W(22))), bz: 1.3, brot: -0.4 }) },
+      { a: W(12), b: W(25), set: "kitchen", look: "bright", past: true, cam: move([2.9, 0.6, 4.6], [2.9, 0.55, 4.2], [2.9, 0.3, 1.4], [2.9, 0.3, 1.4], 40, 3), state: (t) => ({ noWoman: 1, dog: 1, bx: 3.2 + 0.2 * ease(ramp(t, W(16), W(22))), bz: 1.3, brot: -0.4 }) },
       // 5. "Then we read the machine's logs.": the wall screen, the log lines appear
       { a: W(25), b: W(31), set: "vitrine", look: "hall", past: false, cam: move([0.1, 3.0, -4.6], [0, 3.0, -5.2], [0, 3, -16], [0, 3, -16], 46, 0), state: (t) => ({ item: ITEM.vacuum, wall: 100 + 1 + 9 * ramp(t, W(25), W(31) + 1.5) }) },
       // 6. "It went quiet when the dog slept.": night, the dog curled up, the machine stopped, its light dims
-      { a: W(31), b: W(38), set: "kitchen", look: "night", past: true, cam: move([2.7, 0.7, 4.0], [2.75, 0.6, 3.5], [2.8, 0.15, 1.4], [2.8, 0.15, 1.4], 40, 5), state: (t) => ({ noWoman: 1, dog: 2, bx: 3.15, bz: 1.25, brot: -0.4, night: 1.5, led: lerp(1, 0.25, ramp(t, W(35), W(38))) }) },
+      { a: W(31), b: W(38), set: "kitchen", look: "night", past: true, cam: move([2.9, 0.7, 4.4], [2.9, 0.6, 3.9], [2.9, 0.18, 1.4], [2.9, 0.18, 1.4], 40, 4), state: (t) => ({ noWoman: 1, dog: 2, bx: 3.15, bz: 1.25, brot: -0.4, night: 1.5, led: lerp(1, 0.25, ramp(t, W(35), W(38))) }) },
       // 7. "It waited. Every day.": the machine's light breathing slowly, close
       { a: W(38), b: W(42), set: "kitchen", look: "night", past: true, cam: still([3.05, 0.3, 1.9], [3.15, 0.1, 1.25], 36, 9), state: (t) => ({ noWoman: 1, dog: 2, bx: 3.15, bz: 1.25, brot: -0.4, night: 1.5, led: 0.3 + 0.25 * (0.5 + 0.5 * Math.sin(t * 2.2)) }) },
       // 8. "It was the first friendship between your machines and your animals.": a gold thread from the dog, a cyan one
       //    from the machine, meeting in the air
       { a: W(42), b: W(53), set: "kitchen", look: "night", past: true, cam: move([2.8, 1.0, 4.2], [2.8, 1.2, 3.8], [2.8, 0.7, 1.4], [2.8, 0.8, 1.4], 44, 3), state: (t) => ({ noWoman: 1, dog: 2, bx: 3.15, bz: 1.25, brot: -0.4, night: 1.5, led: 0.6, dthr: ease(ramp(t, W(43), W(50))), bthr: ease(ramp(t, W(43), W(50))) }) },
       // 9. "Your dog never knew.": the sleeping dog, close
-      { a: W(53), b: W(57), set: "kitchen", look: "night", past: true, cam: still([2.05, 0.4, 2.5], [2.45, 0.18, 1.6], 38, 8), state: () => ({ noWoman: 1, dog: 2, bx: 3.15, bz: 1.25, brot: -0.4, night: 1.5, led: 0.4 }) },
+      { a: W(53), b: W(57), set: "kitchen", look: "night", past: true, cam: still([2.6, 0.45, 2.9], [2.6, 0.18, 1.6], 38, 8), state: () => ({ noWoman: 1, dog: 2, bx: 3.15, bz: 1.25, brot: -0.4, night: 1.5, led: 0.4 }) },
       // 10. "Your dog loved everyone... except one machine.": day again, tail going, the machine rolls in (loop)
-      { a: W(57), b: 99, set: "kitchen", look: "bright", past: true, cam: move([2.1, 0.42, 2.4], [2.3, 0.5, 3.4], [2.45, 0.36, 1.6], [2.8, 0.3, 1.45], 38, 6), state: (t) => ({ noWoman: 1, dog: 0, bx: lerp(4.2, 3.25, ease(ramp(t, W(61), W(63) + 0.5))), bz: 1.3, brot: -0.4 }) },
+      { a: W(57), b: 99, set: "kitchen", look: "bright", past: true, cam: move([2.6, 0.46, 3.4], [2.9, 0.55, 4.5], [2.6, 0.33, 1.6], [2.9, 0.27, 1.4], 40, 4), state: (t) => ({ noWoman: 1, dog: 0, bx: lerp(4.2, 3.2, ease(ramp(t, W(61), W(63) + 0.5))), bz: 1.3, brot: -0.4 }) },
     ],
   },
 };

@@ -167,6 +167,8 @@ const wallDraw = (g: G, v: number, W: number, H: number) => {
 // ------------------------------------------------------------------ cards
 /** The dog in profile, in the card language (600 x 1000, soles at 975). pose 0 stand (tail up), 1 bark, 2 asleep. */
 const drawDog = (g: G, pose: number, wag = 0) => {
+  // drawn facing left, mirrored so the dog faces right, towards the floor machine
+  g.translate(600, 0); g.scale(-1, 1);
   const fur = "#c8864a", dark = "#8a5428";
   if (pose === 2) {
     g.beginPath(); g.ellipse(300, 905, 200, 70, 0, 0, Math.PI * 2); fillInk(g, fur); shade(g, 300, 200);
@@ -401,12 +403,12 @@ export class Museum {
     }
     // the dog and the floor machine, on the open floor right of the table
     this.dogTex = [0, 1, 2, 3].map((wg) => [0, 1, 2].map((p) => cardTexture((g) => drawDog(g, p, wg / 4))));
-    this.dog = new Actor(this.dogTex[0][0], 0.95, R, 2.45, 1.6);
+    this.dog = new Actor(this.dogTex[0][0], 0.95, R, 2.6, 1.6);
     this.w.actors.push(this.dog);
     this.bot = floorBot(R); this.bot.B.position.set(3.4, 0, 1.2);
-    this.dogThread = new Thread(R, [[2.45, 0.45, 1.6], [2.55, 1.1, 1.4], [2.8, 1.45, 1.3]], 0.02, GOLDC, 120, 0.22);
+    this.dogThread = new Thread(R, [[2.6, 0.45, 1.6], [2.65, 1.1, 1.4], [2.88, 1.45, 1.3]], 0.02, GOLDC, 120, 0.22);
     (this.dogThread.head.material as THREE.MeshBasicMaterial).map = radialTex("rgba(255,220,150,0.95)", "rgba(255,170,60,0)");
-    this.botThread = new Thread(R, [[3.15, 0.12, 1.25], [3.05, 1.1, 1.3], [2.8, 1.45, 1.3]], 0.02, CYAN, 120, 0.22);
+    this.botThread = new Thread(R, [[3.15, 0.12, 1.25], [3.1, 1.1, 1.3], [2.88, 1.45, 1.3]], 0.02, CYAN, 120, 0.22);
     this.nightLight = new THREE.PointLight("#9fb2ff", 0, 6, 2); this.nightLight.position.set(2.6, 1.6, 2.4); R.add(this.nightLight);
   }
 
@@ -425,7 +427,9 @@ export class Museum {
     const DF = new THREE.Group(); DF.position.set(-5.72, 0, -2.5); DF.rotation.y = Math.PI / 2; R.add(DF);
     DF.add(mesh(new THREE.BoxGeometry(1.5, 0.12, 0.2), gold, 0, 2.66, 0)); for (const sx of [-1, 1]) DF.add(mesh(new THREE.BoxGeometry(0.12, 2.7, 0.2), gold, sx * 0.75, 1.35, 0));
     const light = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 2.6), glow(2.6, 1.9, 1.0)); light.position.set(0, 1.3, -0.05); light.layers.set(NOINK); DF.add(light);
-    this.door2 = mesh(new THREE.BoxGeometry(1.4, 2.6, 0.08), toon("#2a3468"), 0, 1.3, 0.02); DF.add(this.door2);
+    // a pale panel with a cyan seam, so it stands out from the dark wall and its sliding reads at once
+    this.door2 = mesh(new THREE.BoxGeometry(1.4, 2.6, 0.08), toon("#e6e9f2"), 0, 1.3, 0.02); DF.add(this.door2);
+    const seam = new THREE.Mesh(new THREE.PlaneGeometry(0.03, 2.4), glow(...CYAN)); seam.position.set(-0.6, 0, 0.045); seam.layers.set(NOINK); this.door2.add(seam);
     this.door2Spill = softPlane(3, 3, radialTex("rgba(255,214,140,0.8)", "rgba(255,170,60,0)"), "#ffffff", 0); this.door2Spill.rotation.x = -Math.PI / 2; this.door2Spill.position.set(0, 0.03, 1.3); DF.add(this.door2Spill);
     // ONE glass case on a navy pedestal under a beam of light; it holds the four items, the shot shows one
     const glass = new THREE.MeshStandardMaterial({ color: "#dff4ff", transparent: true, opacity: 0.1, metalness: 0, roughness: 0.05, depthWrite: false });
