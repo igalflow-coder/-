@@ -33,7 +33,54 @@ const clockDraw = (g: G, v: number, W: number, H: number) => {
   hand(((6 + 25 / 60) / 12) * Math.PI * 2, R * 0.55, W * 0.02, "#d0362c"); // the alarm hand, just before 6:30
   g.fillStyle = "#d0362c"; g.beginPath(); g.arc(cx, cy, W * 0.035, 0, 7); g.fill();
 };
+/** a person seen from behind, warm silhouette (no faces): x = centre, y = feet, h = height in px */
+const backFig = (g: G, x: number, y: number, h: number, top: string, hair: string, dress = false) => {
+  const w = h * 0.28;
+  g.fillStyle = top; g.beginPath();
+  if (dress) { g.moveTo(x - w * 0.45, y - h * 0.78); g.lineTo(x - w * 0.95, y); g.lineTo(x + w * 0.95, y); g.lineTo(x + w * 0.45, y - h * 0.78); }
+  else { g.moveTo(x - w * 0.55, y - h * 0.8); g.lineTo(x - w * 0.5, y); g.lineTo(x + w * 0.5, y); g.lineTo(x + w * 0.55, y - h * 0.8); }
+  g.closePath(); g.fill();
+  g.fillStyle = hair; g.beginPath(); g.ellipse(x, y - h * 0.88, w * 0.36, h * 0.11, 0, 0, 7); g.fill();
+};
+/** an old photo print: white border, warm faded colours */
+const photo = (g: G, draw: () => void) => {
+  g.fillStyle = "#fbf8f0"; g.fillRect(0, 0, 256, 256);
+  g.save(); g.beginPath(); g.rect(16, 16, 224, 196); g.clip(); draw();
+  g.fillStyle = "rgba(255,200,120,0.18)"; g.fillRect(16, 16, 224, 196); g.restore();
+};
 const magnetTex = (kind: number) => canvasTex(256, 256, (g) => {
+  if (kind >= 6) {
+    if (kind === 6) photo(g, () => { // you, holding your baby, by a window
+      const gr = g.createLinearGradient(0, 16, 0, 212); gr.addColorStop(0, "#f6d6a0"); gr.addColorStop(1, "#c98a5a"); g.fillStyle = gr; g.fillRect(16, 16, 224, 196);
+      g.fillStyle = "rgba(255,250,230,0.7)"; g.fillRect(150, 30, 70, 110);
+      backFig(g, 120, 240, 210, "#5a6a9a", "#3a2418");
+      g.fillStyle = "#f6efdf"; g.beginPath(); g.ellipse(146, 82, 26, 34, -0.4, 0, 7); g.fill();
+      g.fillStyle = "#e8b890"; g.beginPath(); g.arc(152, 52, 14, 0, 7); g.fill();
+    });
+    else if (kind === 7) photo(g, () => { // you, on a hill, arms up
+      g.fillStyle = "#9fd0f0"; g.fillRect(16, 16, 224, 196);
+      g.fillStyle = "#5a9a5a"; g.beginPath(); g.moveTo(16, 170); g.quadraticCurveTo(128, 100, 240, 160); g.lineTo(240, 212); g.lineTo(16, 212); g.fill();
+      g.fillStyle = "#3a7a4a"; g.beginPath(); g.moveTo(16, 200); g.quadraticCurveTo(100, 160, 240, 196); g.lineTo(240, 212); g.lineTo(16, 212); g.fill();
+      backFig(g, 128, 128, 70, "#d0562c", "#2a1a12");
+      g.strokeStyle = "#d0562c"; g.lineWidth = 7; g.beginPath(); g.moveTo(120, 80); g.lineTo(108, 52); g.moveTo(136, 80); g.lineTo(148, 52); g.stroke();
+      g.fillStyle = "#4a3a2a"; g.fillRect(121, 76, 14, 20);
+    });
+    else if (kind === 8) photo(g, () => { // your wedding: the two of you from behind, under an arch of flowers
+      g.fillStyle = "#e8f0e0"; g.fillRect(16, 16, 224, 196);
+      g.strokeStyle = "#6aa65a"; g.lineWidth = 14; g.beginPath(); g.arc(128, 170, 92, Math.PI, 0); g.stroke();
+      for (let i = 0; i < 14; i++) { const a = Math.PI + (i / 13) * Math.PI; g.fillStyle = i % 2 ? "#f4b8c8" : "#fbf6ea"; g.beginPath(); g.arc(128 + Math.cos(a) * 92, 170 + Math.sin(a) * 92, 9, 0, 7); g.fill(); }
+      backFig(g, 106, 214, 120, "#fbfbf6", "#6a4a2a", true);
+      backFig(g, 152, 214, 132, "#22263a", "#2a1a12");
+    });
+    else photo(g, () => { // a wedding you don't remember: save the date, two strangers
+      g.fillStyle = "#f4e6ea"; g.fillRect(16, 16, 224, 196);
+      g.fillStyle = "#8a4a5a"; g.font = `bold 30px ${SERIF}`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("SAVE THE DATE", 128, 50);
+      g.font = `italic 24px ${SERIF}`; g.fillText("A & L  ·  06.06.2026", 128, 86);
+      backFig(g, 108, 206, 96, "#fbfbf6", "#c9a35a", true); backFig(g, 148, 206, 104, "#4a4e6a", "#3a2a1a");
+    });
+    g.strokeStyle = "rgba(42,34,50,0.35)"; g.lineWidth = 3; g.strokeRect(2, 2, 252, 252);
+    return;
+  }
   const pal = [["#f6c987", "#e8935a"], ["#8fd0f0", "#f4e2b0"], ["#2a3468", "#f2cf7a"], ["#a8d08a", "#6a8ab0"], ["#f6efdf", "#d0362c"], ["#f4d6e0", "#6aa65a"]][kind];
   g.fillStyle = "#fbf6ea"; g.fillRect(0, 0, 256, 256);
   g.fillStyle = pal[0]; g.fillRect(14, 14, 228, 228);
@@ -61,6 +108,29 @@ const magnetTex = (kind: number) => canvasTex(256, 256, (g) => {
     g.strokeStyle = "#e8935a"; for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2; g.beginPath(); g.moveTo(128 + Math.cos(a) * 64, 128 + Math.sin(a) * 64); g.lineTo(128 + Math.cos(a) * 100, 128 + Math.sin(a) * 100); g.stroke(); }
   }
   g.strokeStyle = "rgba(42,34,50,0.6)"; g.lineWidth = 6; g.strokeRect(14, 14, 228, 228);
+});
+const ease01 = (x: number) => { const u = cl(x); return u * u * (3 - 2 * u); };
+/** the brass plate under the case. v = item * 100000 + the "found in" count for the alarm clock */
+const PLATE: [string, string][] = [["ITEM 031 · ALARM CLOCK", "FOUND IN # BEDROOMS"], ["ITEM 036 · 7 KEYS, 1 COAT", "THE DOORS: 6 GONE, 1 LOCKED"], ["ITEM 037 · FRIDGE MAGNETS", "11 PICTURES, 1 KITCHEN"], ["ITEM 035 · FLOOR MACHINE", "SEE ITS LOG ON THE WALL"]];
+const plateDraw = (g: G, v: number, W: number, H: number) => {
+  const it = Math.floor(v / 100000), n = v % 100000;
+  const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, "#e8c97a"); gr.addColorStop(0.5, "#c9a35a"); gr.addColorStop(1, "#8a6a30");
+  g.fillStyle = gr; g.beginPath(); g.roundRect(4, 4, W - 8, H - 8, 16); g.fill();
+  g.fillStyle = "#2a1d0c"; g.textAlign = "center"; g.textBaseline = "middle";
+  const fit = (txt: string, px: number, bold: string, y: number) => { let f = px; do { g.font = `${bold}${f}px ${SERIF}`; f -= 2; } while (g.measureText(txt).width > W - 60 && f > 12); g.fillText(txt, W / 2, y); };
+  fit(PLATE[it][0], 44, "bold ", 66);
+  fit(PLATE[it][1].replace("#", n.toLocaleString("en-US")), 36, "", 136);
+};
+const beamTex = () => canvasTex(128, 512, (g) => {
+  const h = g.createLinearGradient(0, 0, 128, 0); h.addColorStop(0, "rgba(255,220,160,0)"); h.addColorStop(0.5, "rgba(255,226,170,0.55)"); h.addColorStop(1, "rgba(255,220,160,0)");
+  g.fillStyle = h; g.fillRect(0, 0, 128, 512);
+  g.globalCompositeOperation = "destination-in"; const v = g.createLinearGradient(0, 0, 0, 512); v.addColorStop(0, "rgba(0,0,0,0.2)"); v.addColorStop(1, "rgba(0,0,0,1)"); g.fillStyle = v; g.fillRect(0, 0, 128, 512);
+});
+/** the number sign of a front door */
+const numTex = (n: number) => canvasTex(256, 256, (g) => {
+  g.fillStyle = "#f4ead0"; g.beginPath(); g.roundRect(6, 6, 244, 244, 26); g.fill();
+  g.strokeStyle = "#2a2232"; g.lineWidth = 12; g.stroke();
+  g.fillStyle = "#2a2232"; g.font = `bold 190px ${SERIF}`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(String(n), 128, 140);
 });
 const plateTex = (text: string) => canvasTex(512, 140, (g) => {
   const gr = g.createLinearGradient(0, 0, 0, 140); gr.addColorStop(0, "#e8c97a"); gr.addColorStop(0.5, "#c9a35a"); gr.addColorStop(1, "#8a6a30");
@@ -172,30 +242,43 @@ const alarmClock = (parent: THREE.Object3D, dial: DynTex) => {
   return { C, body, hammer, key };
 };
 
-/** one key, lying in the xy plane, bow at the origin, blade along +x; about 6 cm long */
+/** one key, lying in the xy plane, the ring hole at the origin, blade along +x: a round or square bow, a shoulder,
+ *  a straight blade with a cut edge of teeth along its bottom and a pointed tip; 5-7 cm long */
 const keyGeo = (seed: number) => {
-  const r = rng(seed), sh = new THREE.Shape();
-  sh.absarc(0, 0, 0.012, Math.PI * 0.25, Math.PI * 1.75, false);
-  sh.lineTo(0.06, -0.004);
-  let x = 0.06; const teeth = 4 + Math.floor(r() * 3);
-  sh.lineTo(0.062, -0.0045);
-  for (let i = 0; i < teeth; i++) { x -= 0.008; sh.lineTo(x + 0.004, -0.0045 - 0.004 * (0.4 + r() * 0.8)); sh.lineTo(x, -0.0045); }
-  sh.lineTo(0.016, -0.0045); sh.lineTo(0.016, 0.0045); sh.lineTo(0.062, 0.0045); sh.lineTo(0.062, -0.0045);
-  const hole = new THREE.Path(); hole.absarc(-0.004, 0, 0.0035, 0, Math.PI * 2, true); sh.holes.push(hole);
+  const r = rng(seed), sh = new THREE.Shape(), L = 0.03 + r() * 0.012, sq = r() > 0.5, B = 0.011;
+  const bx = 0.008, x0 = bx + B * 0.85, x1 = x0 + 0.006 + L;
+  // bow (outer), drawn counter-clockwise from the top of the neck
+  if (sq) { sh.moveTo(x0, 0.0045); sh.lineTo(x0, B * 0.9); sh.quadraticCurveTo(x0, B * 1.1, x0 - 0.003, B * 1.1); sh.lineTo(bx - B + 0.003, B * 1.1); sh.quadraticCurveTo(bx - B, B * 1.1, bx - B, B * 0.9); sh.lineTo(bx - B, -B * 0.9); sh.quadraticCurveTo(bx - B, -B * 1.1, bx - B + 0.003, -B * 1.1); sh.lineTo(x0 - 0.003, -B * 1.1); sh.quadraticCurveTo(x0, -B * 1.1, x0, -B * 0.9); sh.lineTo(x0, -0.0045); }
+  else { sh.moveTo(x0, 0.0045); sh.absarc(bx, 0, B, Math.asin(0.0045 / B), Math.PI * 2 - Math.asin(0.0045 / B), false); sh.lineTo(x0, -0.0045); }
+  // shoulder, then the teeth along the bottom edge, the tip, and back along the straight top edge
+  sh.lineTo(x0 + 0.003, -0.0055); sh.lineTo(x0 + 0.006, -0.0045);
+  const n = 5; let x = x0 + 0.006;
+  for (let i = 0; i < n; i++) { const d = 0.0012 + r() * 0.002, w = (x1 - 0.004 - x) / (n - i); sh.lineTo(x + w * 0.35, -0.0045 - d); sh.lineTo(x + w * 0.65, -0.0045 - d); sh.lineTo(x + w, -0.0045); x += w; }
+  sh.lineTo(x1, -0.0015); sh.lineTo(x1 - 0.002, 0.0045); sh.lineTo(x0, 0.0045);
+  const hole = new THREE.Path(); hole.absarc(bx - B * 0.45, 0, 0.0028, 0, Math.PI * 2, true); sh.holes.push(hole);
   const geo = new THREE.ExtrudeGeometry(sh, { depth: 0.002, bevelEnabled: true, bevelThickness: 0.0006, bevelSize: 0.0006, bevelSegments: 1, curveSegments: 16 });
-  geo.translate(0, 0, -0.001);
+  geo.translate(-(bx - B * 0.45), 0, -0.001);
   return geo;
+};
+/** the seven keys: brass, nickel, one with a blue rubber head, one with a red one */
+const keyMesh = (i: number) => {
+  const k = new THREE.Mesh(keyGeo(10 + i), [1, 4].includes(i) ? chrome() : brass());
+  if (i === 2 || i === 5) {
+    const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.0125, 0.0125, 0.005, 24), toon(i === 2 ? "#2a6ad0" : "#c43a2e"));
+    cap.rotation.x = Math.PI / 2; cap.position.set(0.0045, 0, 0); k.add(cap);
+  }
+  return k;
 };
 /** a ring of seven keys hanging from the top of the ring (at the group origin), fanned out below it */
 const keyRing = (parent: THREE.Object3D) => {
   const K = new THREE.Group(), swing = new THREE.Group(); K.add(swing);
   const ring = new THREE.Mesh(new THREE.TorusGeometry(0.02, 0.0018, 10, 40), chrome()); ring.position.y = -0.02; swing.add(ring);
   const keys: THREE.Mesh[] = [];
+  // real keys hang almost straight down from the bottom of the ring, bunched, each turned a little
   for (let i = 0; i < 7; i++) {
-    const k = new THREE.Mesh(keyGeo(10 + i), i % 3 === 1 ? chrome() : brass());
-    const a = -Math.PI / 2 + (i - 3) * 0.22;
-    const holder = new THREE.Group(); holder.position.set(Math.cos(a + Math.PI) * 0.0, -0.04, (i - 3) * 0.003);
-    holder.rotation.z = a; k.position.x = 0.004; holder.add(k); swing.add(holder); keys.push(k);
+    const k = keyMesh(i);
+    const holder = new THREE.Group(); holder.position.set((i - 3) * 0.0025, -0.038 + Math.abs(i - 3) * 0.0015, (i - 3) * 0.0035);
+    holder.rotation.set(0, (i % 2 ? 1 : -1) * 0.35, -Math.PI / 2 + (i - 3) * 0.075); holder.add(k); swing.add(holder); keys.push(k);
   }
   parent.add(K);
   return { K, swing, keys };
@@ -219,12 +302,12 @@ export class Museum {
   // bedroom
   clock!: ReturnType<typeof alarmClock>; dial!: DynTex; sunRoom!: THREE.PointLight; blanket!: THREE.Mesh; dawn!: THREE.Mesh;
   // hallway
-  ring!: ReturnType<typeof keyRing>; lockKey!: THREE.Group; doors: THREE.Group[] = []; doorGlow!: THREE.Mesh; dust!: THREE.Points;
+  ring!: ReturnType<typeof keyRing>; lockKey!: THREE.Group; doors: THREE.Group[] = []; signs: THREE.Mesh[] = []; doorGlow!: THREE.Mesh; dust!: THREE.Points;
   // kitchen additions (the milk kitchen): magnets, dog, floor machine, threads
   magnets: THREE.Group[] = []; dogTex: THREE.Texture[][] = []; dog!: Actor; bot!: ReturnType<typeof floorBot>; dogThread!: Thread; botThread!: Thread; nightLight!: THREE.PointLight;
   // vitrine (2140)
-  cases: { items: THREE.Group[]; clock?: ReturnType<typeof alarmClock>; ring?: ReturnType<typeof keyRing> }[] = []; caseDials: DynTex[] = [];
-  wall!: DynTex; kids: Actor[] = []; kidTex: THREE.Texture[][] = []; plates: THREE.Mesh[] = []; plateTex: THREE.Texture[] = [];
+  cases: { items: THREE.Group[]; clock?: ReturnType<typeof alarmClock> }[] = []; caseDials: DynTex[] = [];
+  wall!: DynTex; kids: Actor[] = []; kidTex: THREE.Texture[][] = []; plate!: DynTex; beam!: THREE.Mesh; beamDust!: THREE.Points; door2!: THREE.Mesh; door2Spill!: THREE.Mesh;
 
   constructor(private w: World, private milk: Milk) {
     this.bedroom(); this.hallway(); this.kitchenAdd(); this.vitrine();
@@ -276,13 +359,17 @@ export class Museum {
     // a single key in the lock (turned by the shot)
     this.lockKey = new THREE.Group(); this.lockKey.position.set(1.25, 0.96, -1.3);
     const k = new THREE.Mesh(keyGeo(31), brass()); k.rotation.y = Math.PI / 2; k.position.z = 0.06; k.rotation.z = 0; this.lockKey.add(k);
-    k.rotation.set(0, Math.PI / 2, 0); k.position.set(0, 0, 0.062);
+    k.rotation.set(0, Math.PI / 2, 0); k.position.set(0, 0, 0.058);
     R.add(this.lockKey);
     // part 2, x 6..18: a street of seven front doors in one long wall; six go, the last one stays
     R.add(mesh(new THREE.BoxGeometry(16, 3.4, 0.3), toon("#ffffff", wallTex("#cdb89a")), 12, 1.7, -2));
     const cols = ["#2a5a7a", "#7a3a2a", "#4a6a3a", "#6a4a7a", "#a07a2a", "#3a3a4a", "#7a3a2a"];
     for (let i = 0; i < 7; i++) {
-      const D = new THREE.Group(); D.position.set(6 + i * 2, 0, -1.82);
+      const D = new THREE.Group(); D.position.set(6 + i * 1.5, 0, -1.82);
+      // a sign on a bracket, sticking out of the wall above the door, its number readable from down the street
+      D.add(mesh(new THREE.BoxGeometry(0.03, 0.03, 0.55), toon("#2a2232"), 0.55, 2.55, 0.27));
+      const sign = new THREE.Mesh(new THREE.PlaneGeometry(0.46, 0.46), new THREE.MeshBasicMaterial({ map: numTex(i + 1), side: THREE.DoubleSide }));
+      sign.rotation.y = -Math.PI / 2; sign.position.set(0.55, 2.27, 0.5); sign.layers.set(NOINK); D.add(sign); this.signs.push(sign);
       D.add(mesh(new THREE.BoxGeometry(0.95, 2.1, 0.08), toon(cols[i]), 0, 1.05, 0));
       D.add(mesh(new THREE.BoxGeometry(1.1, 0.08, 0.12), toon("#efe6d6"), 0, 2.14, 0.02));
       D.add(mesh(new THREE.BoxGeometry(0.1, 0.18, 0.02), brass() as unknown as THREE.Material, 0.32, 1.0, 0.05));
@@ -291,10 +378,10 @@ export class Museum {
     }
     // warm light under the seventh door: someone's home is still lit
     this.doorGlow = softPlane(1.3, 0.35, radialTex("rgba(255,214,140,0.95)", "rgba(255,170,60,0)"), "#ffffff", 0);
-    this.doorGlow.position.set(18, 0.04, -1.7); this.doorGlow.rotation.x = -Math.PI / 2; R.add(this.doorGlow);
+    this.doorGlow.position.set(15, 0.04, -1.7); this.doorGlow.rotation.x = -Math.PI / 2; R.add(this.doorGlow);
     // dust where the doors were
     const n = 400, pos = new Float32Array(n * 3), r = rng(5);
-    for (let i = 0; i < n; i++) { pos[i * 3] = 6 + r() * 11; pos[i * 3 + 1] = r() * 2.6; pos[i * 3 + 2] = -1.7 + r() * 0.6; }
+    for (let i = 0; i < n; i++) { pos[i * 3] = 6 + r() * 8.5; pos[i * 3 + 1] = r() * 2.6; pos[i * 3 + 2] = -1.7 + r() * 0.6; }
     const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
     this.dust = new THREE.Points(geo, new THREE.PointsMaterial({ color: "#fff0d0", size: 0.03, transparent: true, opacity: 0 }));
     this.dust.layers.set(NOINK); R.add(this.dust);
@@ -304,12 +391,12 @@ export class Museum {
   private kitchenAdd() {
     const R = this.w.sets.kitchen;
     // magnets on the fridge door (the door group from milk.ts; door face at z 0.035, x 0..0.95)
-    const spots: [number, number, number][] = [[0.2, 1.45, 0], [0.42, 1.52, 1], [0.66, 1.42, 2], [0.28, 1.2, 3], [0.55, 1.18, 4], [0.75, 1.62, 5]];
-    for (const [x, y, k] of spots) {
+    const spots: [number, number, number, number][] = [[0.5, 1.4, 6, 0.21], [0.2, 1.64, 7, 0.19], [0.46, 1.7, 0, 0.16], [0.74, 1.62, 8, 0.21], [0.22, 1.36, 1, 0.18],
+      [0.78, 1.34, 2, 0.17], [0.2, 1.1, 9, 0.19], [0.5, 1.12, 4, 0.17], [0.76, 1.08, 5, 0.15], [0.32, 0.86, 3, 0.16], [0.64, 0.86, 7, 0.14]];
+    for (const [x, y, k, s] of spots) {
       const m = new THREE.Group(); m.position.set(x, y, 0.04);
-      const s = k === 4 ? 0.16 : 0.13;
       m.add(mesh(new THREE.BoxGeometry(s, s, 0.012), [toon("#fbf6ea"), toon("#fbf6ea"), toon("#fbf6ea"), toon("#fbf6ea"), new THREE.MeshBasicMaterial({ map: magnetTex(k), color: "#e8e2d8" }), toon("#fbf6ea")], 0, 0, 0.006));
-      m.rotation.z = (k % 2 ? 1 : -1) * 0.06 * (k + 1) * 0.5;
+      m.rotation.z = ((x * 37 + y * 11) % 1 - 0.5) * 0.22;
       this.milk.fridgeDoor.add(m); this.magnets.push(m);
     }
     // the dog and the floor machine, on the open floor right of the table
@@ -326,44 +413,61 @@ export class Museum {
   private vitrine() {
     const R = this.w.sets.vitrine;
     const floor = mesh(new THREE.PlaneGeometry(40, 60), toon("#ffffff", stoneTex())); floor.rotation.x = -Math.PI / 2; floor.castShadow = false; floor.receiveShadow = true; floor.position.z = -10; R.add(floor);
-    const navy = toon("#1c2650"), gold = toon("#d6a94a"), wallM = toon("#efe2c8");
-    for (const sx of [-1, 1]) R.add(mesh(new THREE.BoxGeometry(0.5, 8, 60), wallM, sx * 6, 4, -10));
+    const navy = toon("#1c2650"), gold = toon("#d6a94a"), wallM = toon("#1a2148");
+    // dark night-blue walls with one gold line, so the single lit case is the only bright thing in the room
+    for (const sx of [-1, 1]) { R.add(mesh(new THREE.BoxGeometry(0.5, 8, 60), wallM, sx * 6, 4, -10)); R.add(mesh(new THREE.BoxGeometry(0.1, 0.08, 60), gold, sx * 5.72, 2.6, -10)); }
     // the wall screen at the back of the room
     this.wall = new DynTex(1600, 800, wallDraw, 1 / 30);
     const scr = new THREE.Mesh(new THREE.PlaneGeometry(10, 5), glow(1.15, 1.1, 1.05, this.wall.t)); scr.position.set(0, 3.0, -16); scr.layers.set(NOINK); R.add(scr);
     R.add(mesh(new THREE.BoxGeometry(10.4, 5.4, 0.2), navy, 0, 3.0, -16.15));
     R.add(mesh(new THREE.BoxGeometry(10.6, 0.2, 0.3), gold, 0, 5.75, -16.0));
-    // five glass cases on navy pedestals, receding; each case holds the four items, the shot shows one
-    const glass = new THREE.MeshStandardMaterial({ color: "#dff4ff", transparent: true, opacity: 0.12, metalness: 0, roughness: 0.05, depthWrite: false });
+    // a door of 2140 in the left wall: no handle, no lock; its panel slides away by itself into gold light
+    const DF = new THREE.Group(); DF.position.set(-5.72, 0, -2.5); DF.rotation.y = Math.PI / 2; R.add(DF);
+    DF.add(mesh(new THREE.BoxGeometry(1.5, 0.12, 0.2), gold, 0, 2.66, 0)); for (const sx of [-1, 1]) DF.add(mesh(new THREE.BoxGeometry(0.12, 2.7, 0.2), gold, sx * 0.75, 1.35, 0));
+    const light = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 2.6), glow(2.6, 1.9, 1.0)); light.position.set(0, 1.3, -0.05); light.layers.set(NOINK); DF.add(light);
+    this.door2 = mesh(new THREE.BoxGeometry(1.4, 2.6, 0.08), toon("#2a3468"), 0, 1.3, 0.02); DF.add(this.door2);
+    this.door2Spill = softPlane(3, 3, radialTex("rgba(255,214,140,0.8)", "rgba(255,170,60,0)"), "#ffffff", 0); this.door2Spill.rotation.x = -Math.PI / 2; this.door2Spill.position.set(0, 0.03, 1.3); DF.add(this.door2Spill);
+    // ONE glass case on a navy pedestal under a beam of light; it holds the four items, the shot shows one
+    const glass = new THREE.MeshStandardMaterial({ color: "#dff4ff", transparent: true, opacity: 0.1, metalness: 0, roughness: 0.05, depthWrite: false });
     const velvet = toon("#3a1a2a");
-    this.plateTex = ["ITEM 031", "ITEM 036", "ITEM 037", "ITEM 035"].map(plateTex);
-    for (let i = 0; i < 5; i++) {
-      const P = new THREE.Group(); P.position.set(i % 2 ? 0.6 : -0.6, 0, -i * 3.2);
+    this.plate = new DynTex(640, 200, plateDraw, 1);
+    {
+      const P = new THREE.Group(); P.position.set(-0.6, 0, 0);
       P.add(mesh(new THREE.BoxGeometry(0.7, 1.0, 0.7), navy, 0, 0.5, 0));
       P.add(mesh(new THREE.BoxGeometry(0.76, 0.05, 0.76), gold, 0, 1.02, 0));
       P.add(mesh(new THREE.BoxGeometry(0.6, 0.02, 0.6), velvet, 0, 1.055, 0));
       const box = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.5, 0.66), glass); box.position.y = 1.3; box.renderOrder = 2; box.layers.set(NOINK); P.add(box);
       const edges = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(0.66, 0.5, 0.66)), new THREE.LineBasicMaterial({ color: "#f2cf7a" })); edges.position.y = 1.3; edges.layers.set(NOINK); P.add(edges);
-      const plate = new THREE.Mesh(new THREE.PlaneGeometry(0.4, 0.11), new THREE.MeshBasicMaterial({ map: this.plateTex[0] })); plate.position.set(0, 0.85, 0.355); plate.layers.set(NOINK); P.add(plate); this.plates.push(plate);
-      const halo = softPlane(1.2, 1.2, radialTex("rgba(255,214,150,0.5)", "rgba(255,190,110,0)"), "#ffffff", 0.5); halo.position.set(0, 1.35, -0.4); P.add(halo);
+      const plate = new THREE.Mesh(new THREE.PlaneGeometry(0.56, 0.175), new THREE.MeshBasicMaterial({ map: this.plate.t })); plate.position.set(0, 0.84, 0.355); plate.layers.set(NOINK); P.add(plate);
+      // the beam: a soft column of light from the ceiling onto the case, with dust turning in it
+      this.beam = softPlane(1.1, 5, beamTex(), "#ffffff", 0.55); this.beam.position.set(0, 3.4, 0); P.add(this.beam);
+      const spot = new THREE.SpotLight("#ffe2b0", 30, 8, 0.35, 0.6, 1.5); spot.position.set(0, 5.5, 0.2); spot.target.position.set(0, 1.1, 0); P.add(spot, spot.target);
+      const n = 260, pos = new Float32Array(n * 3), r = rng(9);
+      for (let i = 0; i < n; i++) { const a = r() * 7, rr = Math.sqrt(r()) * 0.45; pos[i * 3] = Math.cos(a) * rr; pos[i * 3 + 1] = 1.6 + r() * 3.5; pos[i * 3 + 2] = Math.sin(a) * rr; }
+      const dg = new THREE.BufferGeometry(); dg.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+      this.beamDust = new THREE.Points(dg, new THREE.PointsMaterial({ color: "#fff0d0", size: 0.012, transparent: true, opacity: 0.8 })); this.beamDust.layers.set(NOINK); P.add(this.beamDust);
       // the items, all sitting on the velvet at y 1.06
       const items: THREE.Group[] = [];
       const gA = new THREE.Group(), dl = new DynTex(256, 256, clockDraw, 1 / 60); this.caseDials.push(dl);
       const ck = alarmClock(gA, dl); ck.C.scale.setScalar(1.3); gA.position.y = 1.06; P.add(gA); items.push(gA);
-      const gK = new THREE.Group(); const rg = keyRing(gK); rg.K.position.set(0, 0.36, 0); rg.K.scale.setScalar(2.2); gK.position.y = 1.06; P.add(gK); items.push(gK);
+      // the seven keys laid out in a row on the velvet, the ring beside them: countable at a glance
+      const gK = new THREE.Group(); gK.position.y = 1.068;
+      for (let i = 0; i < 7; i++) { const k = keyMesh(i); k.scale.setScalar(1.35); k.rotation.set(-Math.PI / 2, 0, Math.PI / 2); k.position.set(-0.195 + i * 0.065, 0, 0.05); gK.add(k); }
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.045, 0.004, 10, 40), chrome()); ring.rotation.x = -Math.PI / 2; ring.position.set(0.17, 0.003, 0.17); gK.add(ring);
+      P.add(gK); items.push(gK);
       const gM = new THREE.Group(); gM.position.y = 1.07;
-      for (let k = 0; k < 6; k++) { const m = mesh(new THREE.BoxGeometry(0.13, 0.012, 0.13), [toon("#fbf6ea"), toon("#fbf6ea"), new THREE.MeshBasicMaterial({ map: magnetTex(k), color: "#e8e2d8" }), toon("#fbf6ea"), toon("#fbf6ea"), toon("#fbf6ea")], -0.16 + (k % 3) * 0.16, 0.006, -0.08 + Math.floor(k / 3) * 0.17); m.rotation.y = (k - 2.5) * 0.05; gM.add(m); }
+      [6, 8, 9, 7, 0, 1, 2, 4, 5].forEach((kk, k) => { const m = mesh(new THREE.BoxGeometry(0.15, 0.012, 0.15), [toon("#fbf6ea"), toon("#fbf6ea"), new THREE.MeshBasicMaterial({ map: magnetTex(kk), color: "#e8e2d8" }), toon("#fbf6ea"), toon("#fbf6ea"), toon("#fbf6ea")], -0.17 + (k % 3) * 0.17, 0.006, -0.17 + Math.floor(k / 3) * 0.17); m.rotation.y = ((k * 0.37) % 1 - 0.5) * 0.2; gM.add(m); });
       P.add(gM); items.push(gM);
       const gV = new THREE.Group(); const fb = floorBot(gV); fb.B.scale.setScalar(1.3); gV.position.y = 1.06; P.add(gV); items.push(gV);
       R.add(P);
-      this.cases.push({ items, clock: ck, ring: rg });
+      this.cases.push({ items, clock: ck });
     }
-    // two children of 2140 in front of the first case, from behind
+    // two children of 2140 in front of the case, from behind
     const tun = ["#c9a35a", "#5a7ab0"], hair = ["#2b1d1a", "#8a5a2a"];
     this.kidTex = [0, 1].map((i) => [cardTexture((g) => drawChildBack(g, tun[i], hair[i])), cardTexture((g) => drawChildHands(g, tun[i], hair[i]))]);
     this.kids = [0, 1].map((i) => new Actor(this.kidTex[i][0], 1.25, R, -0.95 + i * 0.75, 1.3));
     this.kids.forEach((k) => this.w.actors.push(k));
-    const L = new THREE.PointLight("#ffd8a0", 3, 10, 2); L.position.set(0, 3.2, 1.5); R.add(L);
+    const L = new THREE.PointLight("#ffd8a0", 1.4, 10, 2); L.position.set(0, 3.2, 2.5); R.add(L);
   }
 
   update(st: Record<string, number>, cam: THREE.PerspectiveCamera, f: number) {
@@ -383,14 +487,16 @@ export class Museum {
     this.ring.swing.rotation.z = Math.sin(t * 3.2) * 0.25 * sw;
     this.ring.swing.rotation.y = Math.sin(t * 2.1) * 0.3 * sw;
     this.lockKey.rotation.z = -(st.turn ?? 0) * Math.PI / 2;
-    this.doors.forEach((d, i) => { const g = i < 6 ? cl((st.gone ?? 0) * 1.6 - i * 0.12) : 0; d.position.y = -2.3 * g * g; d.visible = g < 0.99; });
+    // count: the signs light up one by one (1..7); gone: doors 1-6 sink away one after the other
+    this.doors.forEach((d, i) => { const g = i < 6 ? cl((st.gone ?? 0) * 2.2 - i * 0.22) : 0; d.position.y = -3.0 * g * g; d.visible = g < 0.99; });
+    this.signs.forEach((s, i) => { const on = cl((st.count ?? 7) - i) ; const pop = (st.count ?? 7) - i > 0 && (st.count ?? 7) - i < 1 ? 1 + 0.25 * Math.sin(on * Math.PI) : 1; s.scale.setScalar(pop); (s.material as THREE.MeshBasicMaterial).color.setScalar(0.45 + 0.75 * on); });
     (this.dust.material as THREE.PointsMaterial).opacity = 0.7 * Math.sin(cl(st.gone ?? 0) * Math.PI);
     this.dust.position.y = (st.gone ?? 0) * 0.4;
     (this.doorGlow.material as THREE.MeshBasicMaterial).opacity = (st.glow7 ?? 0) * (0.85 + 0.15 * Math.sin(t * 3));
     // kitchen: magnets (snap = the first magnet lands; magPop = all appear one by one), dog, machine, threads
     const snap = st.snap ?? 1;
     this.magnets.forEach((m, i) => {
-      const pop = cl((st.magPop ?? 1) * 7 - i);
+      const pop = cl((st.magPop ?? 1) * 12 - i);
       m.visible = pop > 0.01;
       const z = i === 0 ? 0.04 + 0.5 * Math.pow(1 - snap, 2) : 0.04;
       const bnc = i === 0 && snap > 0.999 ? Math.max(0, 1 - (t - (st.snapAt ?? -9)) / 0.3) * Math.sin(cl((t - (st.snapAt ?? -9)) / 0.3) * Math.PI) : 0;
@@ -413,13 +519,13 @@ export class Museum {
     this.nightLight.intensity = st.night ?? 0;
     // vitrine
     const it = st.item ?? 0;
-    this.cases.forEach((c) => {
-      c.items.forEach((g, i) => { g.visible = i === it; });
-      c.clock!.body.rotation.z = 0;
-      c.ring!.swing.rotation.z = Math.sin(t * 1.1) * 0.05;
-    });
+    this.cases.forEach((c) => { c.items.forEach((g, i) => { g.visible = i === it; }); c.clock!.body.rotation.z = 0; });
     this.caseDials.forEach((d) => d.set(30));
-    this.plates.forEach((p) => { const m = p.material as THREE.MeshBasicMaterial; if (m.map !== this.plateTex[it]) { m.map = this.plateTex[it]; m.needsUpdate = true; } });
+    this.plate.set(it * 100000 + Math.round(st.found ?? 9412));
+    this.beam.lookAt(cam.position.x, this.beam.getWorldPosition(new THREE.Vector3()).y, cam.position.z);
+    this.beamDust.rotation.y = t * 0.05; this.beamDust.position.y = -((t * 0.04) % 0.3);
+    const op = ease01(st.door2 ?? 0);
+    this.door2.position.x = 1.45 * op; (this.door2Spill.material as THREE.MeshBasicMaterial).opacity = 0.9 * op;
     this.wall.set(st.wall ?? t);
     const kidsOn = st.kids ?? 0;
     this.kids.forEach((k, i) => { k.card.visible = k.blob.visible = kidsOn > 0.5; setMap(k.card, this.kidTex[i][(st.kidUp ?? 0) > 0.5 && i === 0 ? 1 : 0]); k.card.position.x = k.blob.position.x = -0.95 + i * 0.75 + (st.kidX ?? 0); });

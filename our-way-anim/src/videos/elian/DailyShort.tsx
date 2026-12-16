@@ -28,7 +28,7 @@ const move = (p0: [number, number, number], p1: [number, number, number], l0: [n
 // ------------------------------------------------------------------ bedroom / vitrine camera marks
 const CLK: [number, number, number] = [1.28, 0.65, -1.42];
 const clkCam = (d: number, dy = 0.03, side = 0): [number, number, number] => [CLK[0] - 0.34 * d + side, CLK[1] + dy, CLK[2] + 0.94 * d];
-const WIDE = move([0.2, 1.75, 3.4], [0.4, 1.9, 4.2], [-0.4, 1.15, -2.5], [-0.2, 1.1, -6], 44, 2);
+const WIDE = move([0.6, 1.7, 3.8], [0.1, 1.45, 2.4], [-0.6, 1.2, 0], [-0.6, 1.2, 0], 40, 4);
 const CASE: [number, number, number] = [-0.6, 1.22, 0];
 const caseCam = (d: number, dy = 0.12, dx = 0): [number, number, number] => [CASE[0] + dx, CASE[1] + dy, CASE[2] + d];
 
@@ -45,7 +45,7 @@ export const DAILY: Record<string, Def> = {
       // 3. "On purpose.": the dial, 6:30, the winding key turning at the back
       { a: W(10), b: W(12), set: "bedroom", look: "day", past: true, cam: still(clkCam(0.32, 0.0), CLK, 34, 9), state: (t) => ({ ring: 0, wind: ramp(t, W(10), W(12)) }) },
       // 4. "In 2140, we found one in almost every bedroom.": the gold room, a row of cases, each with the same clock
-      { a: W(12), b: W(21), set: "vitrine", look: "hall", past: false, cam: WIDE, state: () => ({ item: ITEM.alarm }) },
+      { a: W(12), b: W(21), set: "vitrine", look: "hall", past: false, cam: move([0.5, 1.7, 3.8], [-0.55, 1.15, 1.75], [-0.6, 1.15, 0], [-0.6, 0.78, 0.3], 40, 6), state: (t) => ({ item: ITEM.alarm, found: Math.round(9412 * ease(ramp(t, W(16), W(21)))) }) },
       // 5. "Set to the same minute. Six thirty.": macro of the dial in the case
       { a: W(21), b: W(28), set: "vitrine", look: "hall", past: false, cam: move(caseCam(0.55, 0.06), caseCam(0.42, 0.04), [CASE[0], 1.19, 0], [CASE[0], 1.19, 0], 34, 9), state: () => ({ item: ITEM.alarm }) },
       // 6. "Our children asked who it was angry at.": two children of 2140 look at it, from behind; one lifts her hands
@@ -64,25 +64,25 @@ export const DAILY: Record<string, Def> = {
     spec: "You carried / little *metal* *teeth* / in your *pocket.* / *Everywhere.* / To *prove* / a *door* / was yours. / In *2140,* / doors just *know* us. / So when we found / a ring of *seven* keys / in one old *coat,* / we went looking / for the seven *doors.* / *Six* / were *gone.* / The *seventh* / was still *there.* / Still *locked.* / Still *waiting* / for you. / We never / *found* you. / Only / the little / *metal* *teeth* / in your *pocket.*",
     shots: (W) => [
       // 1. macro: the ring of keys swinging, already moving
-      { a: 0, b: W(8), set: "hallway", look: "day", past: true, cam: move([-0.6, 1.0, -1.05], [-0.62, 0.99, -1.1], [-0.68, 0.98, -1.3], [-0.68, 0.98, -1.3], 36, 9), state: () => ({ swing: 1 }) },
+      { a: 0, b: W(8), set: "hallway", look: "day", past: true, cam: move([-0.55, 1.0, -0.8], [-0.58, 0.99, -0.9], [-0.68, 0.97, -1.3], [-0.68, 0.97, -1.3], 36, 9), state: () => ({ swing: 1 }) },
       // 2. "Everywhere.": the old coat on its hook, the keys hanging from the pocket
       { a: W(8), b: W(9), set: "hallway", look: "day", past: true, cam: still([-0.5, 1.25, 0.6], [-0.85, 1.15, -1.35], 40, 4), state: () => ({ swing: 0.6 }) },
       // 3. "To prove a door was yours.": a key turns in the lock
       { a: W(9), b: W(15), set: "hallway", look: "day", past: true, cam: still([1.02, 1.04, -0.98], [1.25, 0.96, -1.3], 34, 9), state: (t) => ({ turn: ease(ramp(t, W(12), W(14))) }) },
       // 4. "In 2140, doors just know us.": the gold room, the keys in a case
-      { a: W(15), b: W(21), set: "vitrine", look: "hall", past: false, cam: WIDE, state: () => ({ item: ITEM.keys }) },
+      { a: W(15), b: W(21), set: "vitrine", look: "hall", past: false, cam: move([-1.4, 1.5, 1.6], [-2.0, 1.45, 0.9], [-5.7, 1.3, -2.5], [-5.7, 1.3, -2.5], 42, 3), state: (t) => ({ item: ITEM.keys, door2: ramp(t, W(18), W(20) + 0.3) }) },
       // 5. "So when we found a ring of seven keys in one old coat,": the case close, the seven keys fanned
-      { a: W(21), b: W(34), set: "vitrine", look: "hall", past: false, cam: move(caseCam(0.6, 0.1), caseCam(0.45, 0.12), [CASE[0], 1.3, 0], [CASE[0], 1.32, 0], 34, 9), state: () => ({ item: ITEM.keys }) },
+      { a: W(21), b: W(34), set: "vitrine", look: "hall", past: false, cam: move(caseCam(1.1, 0.8), caseCam(0.95, 0.7), [CASE[0], 1.07, 0.0], [CASE[0], 1.07, 0.0], 40, 9), state: () => ({ item: ITEM.keys }) },
       // 6. "we went looking for the seven doors.": the street of seven doors
-      { a: W(34), b: W(41), set: "hallway", look: "day", past: true, cam: move([3.2, 1.5, 1.6], [4.0, 1.4, 1.2], [13, 1.0, -1.9], [14, 1.0, -1.9], 42, 2), state: () => ({}) },
+      { a: W(34), b: W(41), set: "hallway", look: "day", past: true, cam: move([-3.2, 1.7, 1.5], [-2.6, 1.65, 1.4], [10.5, 1.4, -1.9], [10.5, 1.4, -1.9], 46, 1), state: (t) => ({ count: 7 * ramp(t, W(34), W(41) - 0.1) }) },
       // 7. "Six were gone.": six doors sink away in dust
-      { a: W(41), b: W(44), set: "hallway", look: "day", past: true, cam: still([5.0, 1.5, 1.4], [14, 1.0, -1.9], 42, 2, 0.05), state: (t) => ({ gone: ramp(t, W(41), W(43) + 0.3) }) },
+      { a: W(41), b: W(44), set: "hallway", look: "day", past: true, cam: still([-2.6, 1.65, 1.4], [10.5, 1.4, -1.9], 46, 1, 0.03), state: (t) => ({ gone: ramp(t, W(41), W(44)) }) },
       // 8. "The seventh was still there. Still locked. Still waiting for you.": the last door, warm light under it
-      { a: W(44), b: W(55), set: "hallway", look: "day", past: true, cam: move([18.9, 1.5, 3.0], [18.5, 1.3, 2.0], [18, 0.9, -1.8], [18, 0.8, -1.8], 40, 4), state: () => ({ gone: 1, glow7: 1 }) },
+      { a: W(44), b: W(55), set: "hallway", look: "day", past: true, cam: move([15.9, 1.5, 3.0], [15.5, 1.35, 2.0], [15, 1.1, -1.8], [15, 1.0, -1.8], 40, 4), state: () => ({ gone: 1, glow7: 1 }) },
       // 9. "We never found you.": the case again, kids at the glass
       { a: W(55), b: W(59), set: "vitrine", look: "hall", past: false, cam: move([-0.3, 1.3, 4.0], [-0.4, 1.28, 3.4], CASE, CASE, 40, 4), state: () => ({ item: ITEM.keys, kids: 1 }) },
       // 10. "Only the little metal teeth in your pocket.": back to the swinging keys (loop)
-      { a: W(59), b: 99, set: "hallway", look: "day", past: true, cam: move([-0.58, 1.02, -0.98], [-0.6, 1.0, -1.05], [-0.68, 0.98, -1.3], [-0.68, 0.98, -1.3], 36, 9), state: () => ({ swing: 1 }) },
+      { a: W(59), b: 99, set: "hallway", look: "day", past: true, cam: move([-0.56, 1.01, -0.85], [-0.58, 1.0, -0.92], [-0.68, 0.97, -1.3], [-0.68, 0.97, -1.3], 36, 9), state: () => ({ swing: 1 }) },
     ],
   },
   magnets: {
@@ -91,13 +91,13 @@ export const DAILY: Record<string, Def> = {
     spec: "You covered / a *cold* box / with tiny *pictures.* / Of *places* / you had been. / A *tower.* / A *beach.* / A *city* / you never / went *back* to. / In *2140,* / our *walls* / can show / any *place* / in the world. / *Nobody* / puts *anything* on them. / Your *fridge* / was the only *museum* / you ever / built *yourself.* / And you / *built* it... / out of / tiny *pictures.*",
     shots: (W) => [
       // 1. the fridge door full of tiny pictures; one more snaps on
-      { a: 0, b: W(8), set: "kitchen", look: "bright", past: true, cam: move([-1.9, 1.42, -1.25], [-1.95, 1.42, -1.4], [-2.0, 1.4, -1.96], [-2.0, 1.4, -1.96], 40, 8), state: (t) => ({ noWoman: 1, snap: ease(ramp(t, 0.1, 0.45)), snapAt: 0.45 }) },
+      { a: 0, b: W(8), set: "kitchen", look: "bright", past: true, cam: move([-2.0, 1.15, 1.0], [-2.0, 1.25, 0.2], [-2.0, 1.05, -2.0], [-2.0, 1.25, -2.0], 40, 3), state: (t) => ({ noWoman: 1, snap: ease(ramp(t, 0.1, 0.45)), snapAt: 0.45 }) },
       // 2. "Of places you had been.": a slow slide across them
-      { a: W(8), b: W(13), set: "kitchen", look: "bright", past: true, cam: move([-2.2, 1.5, -1.5], [-1.8, 1.35, -1.5], [-2.2, 1.45, -1.96], [-1.8, 1.32, -1.96], 34, 9), state: () => ({ noWoman: 1 }) },
+      { a: W(8), b: W(13), set: "kitchen", look: "bright", past: true, cam: move([-2.25, 1.6, -1.3], [-1.75, 1.45, -1.3], [-2.25, 1.58, -1.96], [-1.75, 1.43, -1.96], 38, 9), state: () => ({ noWoman: 1 }) },
       // 3-5. "A tower." "A beach." "A city you never went back to.": one magnet each, very close
-      { a: W(13), b: W(15), set: "kitchen", look: "bright", past: true, cam: still([-2.275, 1.45, -1.62], [-2.275, 1.45, -1.93], 34, 10), state: () => ({ noWoman: 1 }) },
-      { a: W(15), b: W(17), set: "kitchen", look: "bright", past: true, cam: still([-2.055, 1.52, -1.62], [-2.055, 1.52, -1.93], 34, 10), state: () => ({ noWoman: 1 }) },
-      { a: W(17), b: W(24), set: "kitchen", look: "bright", past: true, cam: move([-1.815, 1.42, -1.6], [-1.815, 1.42, -1.7], [-1.815, 1.42, -1.93], [-1.815, 1.42, -1.93], 34, 10), state: () => ({ noWoman: 1 }) },
+      { a: W(13), b: W(15), set: "kitchen", look: "bright", past: true, cam: still([-2.015, 1.7, -1.6], [-2.015, 1.7, -1.93], 34, 10), state: () => ({ noWoman: 1 }) },
+      { a: W(15), b: W(17), set: "kitchen", look: "bright", past: true, cam: still([-2.255, 1.36, -1.6], [-2.255, 1.36, -1.93], 34, 10), state: () => ({ noWoman: 1 }) },
+      { a: W(17), b: W(24), set: "kitchen", look: "bright", past: true, cam: move([-1.695, 1.34, -1.58], [-1.695, 1.34, -1.66], [-1.695, 1.34, -1.93], [-1.695, 1.34, -1.93], 34, 10), state: () => ({ noWoman: 1 }) },
       // 6. "In 2140, our walls can show any place in the world.": the gold room's wall screen, a drifting landscape
       { a: W(24), b: W(35), set: "vitrine", look: "hall", past: false, cam: move([0.4, 2.2, -4], [0.2, 2.5, -6.5], [0, 3, -16], [0, 3, -16], 48, 0), state: () => ({ item: ITEM.magnets }) },
       // 7. "Nobody puts anything on them.": the children walk past the empty wall
@@ -106,7 +106,7 @@ export const DAILY: Record<string, Def> = {
       { a: W(40), b: W(50), set: "vitrine", look: "hall", past: false, cam: move(caseCam(0.55, 0.35), caseCam(0.4, 0.3), [CASE[0], 1.07, 0], [CASE[0], 1.07, 0], 36, 9), state: () => ({ item: ITEM.magnets }) },
       // 9. "And you built it... out of tiny pictures.": back in the kitchen, the whole fridge; then the door again (loop)
       { a: W(50), b: W(54), set: "kitchen", look: "bright", past: true, cam: move([-1.2, 1.4, 0.6], [-1.5, 1.4, -0.4], [-2.0, 1.2, -2.0], [-2.0, 1.3, -2.0], 42, 4), state: () => ({ noWoman: 1 }) },
-      { a: W(54), b: 99, set: "kitchen", look: "bright", past: true, cam: move([-1.95, 1.42, -1.35], [-1.9, 1.42, -1.25], [-2.0, 1.4, -1.96], [-2.0, 1.4, -1.96], 40, 8), state: () => ({ noWoman: 1 }) },
+      { a: W(54), b: 99, set: "kitchen", look: "bright", past: true, cam: move([-1.735, 1.62, -1.45], [-1.735, 1.62, -1.6], [-1.735, 1.62, -1.93], [-1.735, 1.62, -1.93], 34, 10), state: () => ({ noWoman: 1 }) },
     ],
   },
   dog: {
