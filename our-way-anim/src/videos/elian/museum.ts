@@ -354,6 +354,13 @@ export class Museum {
     const coat = new THREE.Mesh(new THREE.PlaneGeometry(0.75, 1.25), new THREE.MeshBasicMaterial({ map: cardTexture(drawCoat), alphaTest: 0.5, color: "#fff4e4" }));
     coat.position.set(-0.9, 1.3, -1.36); coat.layers.set(NOINK); R.add(coat);
     this.ring = keyRing(R); this.ring.K.position.set(-0.68, 1.05, -1.3);
+    // the ring hangs on a real hook: a small wooden key board on the wall and a brass hook through the ring
+    R.add(mesh(new THREE.BoxGeometry(0.2, 0.1, 0.02), toon("#7a5232"), -0.68, 1.07, -1.39));
+    const hookM = brass() as unknown as THREE.Material;
+    const rod = mesh(new THREE.CylinderGeometry(0.0035, 0.0035, 0.11, 10), hookM, -0.68, 1.051, -1.33); rod.rotation.x = Math.PI / 2; R.add(rod);
+    R.add(mesh(new THREE.CylinderGeometry(0.0035, 0.0035, 0.022, 10), hookM, -0.68, 1.061, -1.276));
+    R.add(mesh(new THREE.SphereGeometry(0.005, 10, 8), hookM, -0.68, 1.072, -1.276));
+    for (const dx of [-0.07, 0.07]) { const sc = mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.006, 10), hookM, -0.68 + dx, 1.07, -1.378); sc.rotation.x = Math.PI / 2; R.add(sc); }
     const door = toon("#7a3a2a");
     R.add(mesh(new THREE.BoxGeometry(0.95, 2.1, 0.08), door, 0.9, 1.05, -1.38));
     R.add(mesh(new THREE.BoxGeometry(0.12, 0.2, 0.02), brass() as unknown as THREE.Material, 1.25, 1.0, -1.33));
@@ -457,7 +464,8 @@ export class Museum {
       // the seven keys laid out in a row on the velvet, the ring beside them: countable at a glance
       const gK = new THREE.Group(); gK.position.y = 1.068;
       for (let i = 0; i < 7; i++) { const k = keyMesh(i); k.scale.setScalar(1.35); k.rotation.set(-Math.PI / 2, 0, Math.PI / 2); k.position.set(-0.195 + i * 0.065, 0, 0.05); gK.add(k); }
-      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.045, 0.004, 10, 40), chrome()); ring.rotation.x = -Math.PI / 2; ring.position.set(0.17, 0.003, 0.17); gK.add(ring);
+      // a small numbered card in front of each key, like an archive inventory: 1 to 7
+      for (let i = 0; i < 7; i++) { const c = new THREE.Mesh(new THREE.PlaneGeometry(0.04, 0.04), new THREE.MeshBasicMaterial({ map: numTex(i + 1) })); c.rotation.x = -Math.PI / 2; c.position.set(-0.195 + i * 0.065, 0.002, 0.12); c.layers.set(NOINK); gK.add(c); }
       P.add(gK); items.push(gK);
       const gM = new THREE.Group(); gM.position.y = 1.07;
       [6, 8, 9, 7, 0, 1, 2, 4, 5].forEach((kk, k) => { const m = mesh(new THREE.BoxGeometry(0.15, 0.012, 0.15), [toon("#fbf6ea"), toon("#fbf6ea"), new THREE.MeshBasicMaterial({ map: magnetTex(kk), color: "#e8e2d8" }), toon("#fbf6ea"), toon("#fbf6ea"), toon("#fbf6ea")], -0.17 + (k % 3) * 0.17, 0.006, -0.17 + Math.floor(k / 3) * 0.17); m.rotation.y = ((k * 0.37) % 1 - 0.5) * 0.2; gM.add(m); });
