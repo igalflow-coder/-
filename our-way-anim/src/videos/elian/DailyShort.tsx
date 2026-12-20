@@ -10,6 +10,7 @@ import { Inner, ArchivePrint, Shot, pickShot, ease, L3, ramp, clamp01, lerp } fr
 import { SANS, SERIF } from "./paint";
 import { Milk } from "./milk";
 import { Museum, ITEM } from "./museum";
+import { Objects2, ITEM2 } from "./objects2";
 import { World } from "./world";
 
 export const FPS = 30;
@@ -31,6 +32,23 @@ const clkCam = (d: number, dy = 0.03, side = 0): [number, number, number] => [CL
 const WIDE = move([0.6, 1.7, 3.8], [0.1, 1.45, 2.4], [-0.6, 1.2, 0], [-0.6, 1.2, 0], 40, 4);
 const CASE: [number, number, number] = [-0.6, 1.22, 0];
 const caseCam = (d: number, dy = 0.12, dx = 0): [number, number, number] => [CASE[0] + dx, CASE[1] + dy, CASE[2] + d];
+type V3 = [number, number, number];
+
+// ------------------------------------------------------------------ week 2 (25-31.12): kitchen / hallway / vitrine marks
+const MUG: V3 = [2.75, 0.95, -2.35], MF: V3 = [-0.34, 0, 0.94]; // the mug on the counter and the way its print faces
+const mugAt = (d: number, dy: number, side = 0): V3 => [MUG[0] + MF[0] * d + side * 0.94, MUG[1] + dy, MUG[2] + MF[2] * d + side * 0.34];
+const NOTE: V3 = [-1.995, 1.32, -1.955];          // the shopping list on the fridge door
+const CAL: V3 = [-0.8, 1.55, -2.885];             // the calendar on the kitchen wall
+const CAKE: V3 = [0.55, 0.785, 0.3];              // the birthday cake on the table
+const SW: V3 = [0.22, 1.18, -1.395];              // the light switch
+const RT: V3 = [-1.7, 1.53, -1.3];                // the router on its shelf
+const UMB: V3 = [1.62, 0.45, -1.28];              // the umbrella by the front door
+const TO_CASE = move([0.5, 1.7, 3.8], [-0.55, 1.35, 1.6], [-0.6, 1.15, 0], [-0.6, 1.15, 0], 40, 6);
+const SCREEN = move([0.1, 3.0, -4.6], [0, 3.0, -5.4], [0, 3, -16], [0, 3, -16], 46, 0);
+const SCREEN_NEAR = move([0, 3.0, -6.0], [0, 3.0, -6.4], [0, 3, -16], [0, 3, -16], 46, 0);
+const KIDS_AT_CASE = move([-0.3, 1.3, 4.2], [-0.4, 1.25, 3.5], CASE, CASE, 40, 4);
+const NIGHT_HALL = { hallL: 0.2, lamp: 0 };
+
 
 export const DAILY: Record<string, Def> = {
   alarm: {
@@ -137,6 +155,183 @@ export const DAILY: Record<string, Def> = {
       { a: W(57), b: 99, set: "kitchen", look: "bright", past: true, cam: move([2.6, 0.46, 3.4], [2.9, 0.55, 4.5], [2.6, 0.33, 1.6], [2.9, 0.27, 1.4], 40, 4), state: (t) => ({ noWoman: 1, dog: 0, bx: lerp(4.2, 3.2, ease(ramp(t, W(61), W(63) + 0.5))), bz: 1.3, brot: -0.4 }) },
     ],
   },
+  mug: {
+    voice: "voice/daily_w2_mug.mp3", end: 27.04, tag: "ARCHIVE ITEM 038",
+    starts: [0, 0.12, 0.293, 0.86, 1.326, 1.64, 1.813, 2.16, 2.86, 3.573, 3.872, 4.027, 4.133, 4.45, 4.84, 5.017, 5.427, 6.267, 7.006, 7.893, 8.053, 8.373, 8.827, 8.944, 9.232, 9.44, 10.023, 11.16, 11.307, 11.392, 11.552, 11.7, 11.824, 12.133, 12.667, 13.696, 14.48, 16.29, 17.7, 18.82, 19.88, 20.114, 20.352, 20.52, 20.691, 21.37, 22.048, 22.28, 22.42, 22.547, 23.14, 23.7, 23.808, 24.044, 24.448, 24.693, 25.584, 25.907, 26.293, 26.44, 26.613],
+    spec: "It was / *chipped.* / The *handle* / was glued / *twice.* / You drank from it / every *morning* / for *eleven* years. / In *2140,* / we found *millions* / of *cups* like this. / Almost all of them / said the *same* thing. / *World's* *best.* / *Dad.* / *Mom.* / *Grandma.* / You never *bought* them / for *yourselves.* / *Someone* / gave you / the *title.* / And you kept / *drinking* from it... / even after / it was *chipped.*",
+    shots: (W) => [
+      // 1. the whole mug on the counter, the chip in its rim and the print facing us
+      { a: 0, b: W(3), set: "kitchen", look: "bright", past: true, cam: move(mugAt(0.46, 0.17), mugAt(0.4, 0.15), [MUG[0], 1.0, MUG[2]], [MUG[0], 1.0, MUG[2]], 36, 9), state: () => ({ noWoman: 1, mug: 1 }) },
+      // 2. "The handle was glued twice.": close on the handle, the two amber glue lines
+      { a: W(3), b: W(8), set: "kitchen", look: "bright", past: true, cam: move(mugAt(0.18, 0.06, 0.16), mugAt(0.15, 0.06, 0.14), [MUG[0] + 0.04, 1.0, MUG[2] - 0.01], [MUG[0] + 0.04, 1.0, MUG[2] - 0.01], 34, 10), state: () => ({ noWoman: 1, mug: 1 }) },
+      // 3. "You drank from it every morning for eleven years.": the morning kitchen, the mug in its place
+      { a: W(8), b: W(17), set: "kitchen", look: "bright", past: true, cam: move([2.3, 1.45, -0.6], [2.55, 1.3, -1.25], [2.8, 0.98, -2.4], [2.78, 0.98, -2.4], 40, 4), state: () => ({ noWoman: 1, mug: 1 }) },
+      // 4. "In 2140, we found millions of cups like this.": the gold room, three mugs in the case
+      { a: W(17), b: W(26), set: "vitrine", look: "hall", past: false, cam: TO_CASE, state: () => ({ item: ITEM2.mug }) },
+      // 5. "Almost all of them said the same thing.": the wall screen fills with cups
+      { a: W(26), b: W(34), set: "vitrine", look: "hall", past: false, cam: SCREEN, state: (t) => ({ item: ITEM2.mug, wall: 400 + 99 * ramp(t, W(26), W(33)) }) },
+      // 6. "World's best. Dad.": the chipped one in the case, its print
+      { a: W(34), b: W(37), set: "vitrine", look: "hall", past: false, cam: still([-0.6, 1.17, 0.48], [-0.6, 1.13, 0.08], 34, 10), state: () => ({ item: ITEM2.mug }) },
+      // 7. "Mom.": the mug on the left
+      { a: W(37), b: W(38), set: "vitrine", look: "hall", past: false, cam: still([-0.8, 1.17, 0.36], [-0.73, 1.13, -0.06], 34, 10), state: () => ({ item: ITEM2.mug }) },
+      // 8. "Grandma.": the mug on the right
+      { a: W(38), b: W(39), set: "vitrine", look: "hall", past: false, cam: still([-0.4, 1.17, 0.36], [-0.47, 1.13, -0.06], 34, 10), state: () => ({ item: ITEM2.mug }) },
+      // 9. "You never bought them for yourselves.": the children of 2140 at the case
+      { a: W(39), b: W(45), set: "vitrine", look: "hall", past: false, cam: KIDS_AT_CASE, state: (t) => ({ item: ITEM2.mug, kids: 1, kidUp: t > W(43) ? 1 : 0 }) },
+      // 10. "Someone gave you the title.": the print on the mug at home, very close
+      { a: W(45), b: W(50), set: "kitchen", look: "bright", past: true, cam: move(mugAt(0.2, 0.06), mugAt(0.16, 0.055), [MUG[0], 1.005, MUG[2]], [MUG[0], 1.005, MUG[2]], 34, 10), state: () => ({ noWoman: 1, mug: 1 }) },
+      // 11. "And you kept drinking from it... even after it was chipped.": the whole mug again (loop)
+      { a: W(50), b: 99, set: "kitchen", look: "bright", past: true, cam: move(mugAt(0.5, 0.18), mugAt(0.46, 0.17), [MUG[0], 1.0, MUG[2]], [MUG[0], 1.0, MUG[2]], 36, 9), state: () => ({ noWoman: 1, mug: 1 }) },
+    ],
+  },
+  switch: {
+    voice: "voice/daily_w2_switch.mp3", end: 20.8, tag: "ARCHIVE ITEM 039",
+    starts: [0, 0.12, 0.44, 0.544, 0.98, 1.307, 1.48, 1.653, 2.32, 2.994, 4.133, 4.448, 4.704, 4.992, 5.173, 5.328, 5.627, 6.16, 6.667, 6.768, 7.019, 7.633, 7.784, 8.001, 9.057, 9.494, 9.661, 9.861, 9.988, 10.367, 10.694, 11.201, 11.745, 12.054, 12.261, 12.657, 13.301, 13.912, 14.588, 15.388, 15.781, 15.937, 16.821, 17.161, 17.425, 17.715, 17.974, 18.134, 18.465, 19.105, 19.425, 19.729, 19.961, 20.121, 20.321],
+    spec: "You *touched* / a *wall,* / and there was *light.* / In *2140,* / rooms just *know* / when we walk in. / So we didn't / *understand* / this little *switch.* / Then we saw / the *paint* / around it. / *Worn* away / by *one* hand. / *Ten* *thousand* times. / In the *dark.* / You never *once* / looked at it. / Your *hand* / just *knew* / the way *home.*",
+    shots: (W) => [
+      // 1. "You touched a wall,": the dark hallway, a hand finds the switch
+      { a: 0, b: W(4), set: "hallway", look: "night", past: true, cam: still([0.42, 1.24, -0.25], [0.3, 1.19, -1.39], 40, 6), state: (t) => ({ ...NIGHT_HALL, sw: 0, reach: ease(ramp(t, 0, W(3))) }) },
+      // 2. "and there was light.": click, the lamp comes on, the whole hallway
+      { a: W(4), b: W(8), set: "hallway", look: "night", past: true, cam: move([0.2, 1.5, 2.4], [0.2, 1.45, 2.1], [0.1, 1.3, -1.4], [0.1, 1.3, -1.4], 44, 3), state: (t) => ({ sw: t > W(4) + 0.15 ? 1 : 0, reach: 1, lamp: ramp(t, W(4) + 0.15, W(4) + 0.35), hallL: lerp(0.2, 1.5, ramp(t, W(4) + 0.15, W(4) + 0.35)) }) },
+      // 3. "In 2140, rooms just know when we walk in.": the door of 2140 slides open by itself
+      { a: W(8), b: W(17), set: "vitrine", look: "hall", past: false, cam: move([-1.4, 1.5, 1.6], [-2.0, 1.45, 0.9], [-5.7, 1.3, -2.5], [-5.7, 1.3, -2.5], 42, 3), state: (t) => ({ item: ITEM2.switch, door2: ramp(t, W(12), W(15)) }) },
+      // 4. "So we didn't understand this little switch.": the switch on a piece of the old wall, in the case
+      { a: W(17), b: W(24), set: "vitrine", look: "hall", past: false, cam: move(caseCam(0.9, 0.12), caseCam(0.75, 0.1), [CASE[0], 1.22, 0], [CASE[0], 1.22, 0], 38, 9), state: () => ({ item: ITEM2.switch }) },
+      // 5. "Then we saw the paint around it.": very close, the worn grey paint
+      { a: W(24), b: W(31), set: "vitrine", look: "hall", past: false, cam: move([-0.6, 1.27, 0.62], [-0.59, 1.26, 0.52], [-0.59, 1.24, -0.03], [-0.59, 1.24, -0.03], 34, 10), state: () => ({ item: ITEM2.switch }) },
+      // 6. "Worn away by one hand.": the hallway by day, the hand on the switch again and again
+      { a: W(31), b: W(36), set: "hallway", look: "day", past: true, cam: still([0.42, 1.24, -0.25], [0.3, 1.19, -1.39], 40, 6), state: (t) => ({ reach: 0.8 + 0.2 * Math.sin(t * 9), sw: Math.sin(t * 9) > 0 ? 1 : 0, lamp: Math.sin(t * 9) > 0 ? 1 : 0 }) },
+      // 7. "Ten thousand times.": low over the brass plate, TOUCHED ABOUT 10,000 TIMES
+      { a: W(36), b: W(39), set: "vitrine", look: "hall", past: false, cam: move(caseCam(1.5, -0.2, 0.2), caseCam(1.3, -0.18, 0.1), [CASE[0], 0.76, 0.3], [CASE[0], 0.78, 0.25], 40, 6), state: () => ({ item: ITEM2.switch }) },
+      // 8. "In the dark.": night, the hand comes in again
+      { a: W(39), b: W(42), set: "hallway", look: "night", past: true, cam: still([0.42, 1.24, -0.25], [0.3, 1.19, -1.39], 40, 6), state: (t) => ({ ...NIGHT_HALL, sw: 0, reach: ease(ramp(t, W(39), W(41))) }) },
+      // 9. "You never once looked at it.": the hand on the switch, close; the light on
+      { a: W(42), b: W(48), set: "hallway", look: "night", past: true, cam: move([0.45, 1.25, -0.2], [0.42, 1.24, -0.3], [0.3, 1.19, -1.39], [0.3, 1.19, -1.39], 40, 6), state: () => ({ sw: 1, reach: 1, lamp: 1, hallL: 1.2 }) },
+      // 10. "Your hand just knew the way home.": the lit hallway, the front door
+      { a: W(48), b: 99, set: "hallway", look: "night", past: true, cam: move([-0.4, 1.55, 2.2], [-0.1, 1.5, 1.6], [0.7, 1.1, -1.4], [0.8, 1.1, -1.4], 44, 3), state: () => ({ sw: 1, lamp: 1, hallL: 1.2 }) },
+    ],
+  },
+  list: {
+    voice: "voice/daily_w2_list.mp3", end: 23.84, tag: "ARCHIVE ITEM 040",
+    starts: [0, 0.544, 1.493, 1.984, 2.64, 3.36, 3.88, 4.112, 4.267, 4.36, 4.446, 4.752, 4.914, 6.293, 6.754, 8.046, 8.366, 8.693, 8.88, 9.552, 10.366, 10.688, 10.933, 11.06, 11.147, 11.22, 11.36, 11.749, 12.176, 12.293, 12.947, 13.6, 14.26, 14.37, 14.82, 15.408, 16.613, 17.264, 17.62, 18.36, 18.58, 19.68, 20.12, 20.368, 20.827, 20.96, 21.653, 21.973, 22.137, 22.526, 22.84, 23.024, 23.36],
+    spec: "*Milk.* / *Eggs.* / *Bread.* / Call *Mom.* / We found this / on a *fridge* / from *2026.* / In *2140,* / nobody *writes* / by *hand.* / This little *list* / is one of the *last* places / your *handwriting* / *lived.* / *Milk* was / crossed *off.* / *Eggs.* / *Bread.* / Call *Mom...* / was *not.* / We found / *thousands* / of lists. / It is almost *always* / the *last* line.",
+    shots: (W) => [
+      // 1. the whole fridge, then in to the note on its door
+      { a: 0, b: W(5), set: "kitchen", look: "bright", past: true, cam: move([-0.9, 1.45, 0.6], [-1.75, 1.36, -1.25], [-2.0, 1.15, -2.1], NOTE, 40, 4), state: () => ({ noWoman: 1, magPop: 0, list: 0 }) },
+      // 2. "We found this on a fridge from 2026.": the morning kitchen
+      { a: W(5), b: W(13), set: "kitchen", look: "bright", past: true, cam: move([0.9, 1.55, 2.6], [0.6, 1.5, 2.2], [-1.2, 1.1, -2.2], [-1.3, 1.1, -2.2], 42, 3), state: () => ({ noWoman: 1, magPop: 0, list: 0 }) },
+      // 3. "In 2140, nobody writes by hand.": the children at the case
+      { a: W(13), b: W(19), set: "vitrine", look: "hall", past: false, cam: KIDS_AT_CASE, state: (t) => ({ item: ITEM2.list, kids: 1, kidUp: t > W(16) ? 1 : 0 }) },
+      // 4. "This little list is one of the last places your handwriting lived.": the list in the case
+      { a: W(19), b: W(31), set: "vitrine", look: "hall", past: false, cam: move([-0.6, 1.38, 0.95], [-0.6, 1.35, 0.8], [-0.6, 1.25, 0], [-0.6, 1.25, 0], 36, 9), state: () => ({ item: ITEM2.list }) },
+      // 5. "Milk was crossed off. Eggs. Bread.": on the fridge, a pen line through each
+      { a: W(31), b: W(37), set: "kitchen", look: "bright", past: true, cam: move([NOTE[0], 1.33, -1.25], [NOTE[0], 1.33, -1.32], NOTE, NOTE, 36, 10), state: (t) => ({ noWoman: 1, magPop: 0, list: ramp(t, W(32), W(34)) + ramp(t, W(35), W(35) + 0.6) + ramp(t, W(36), W(36) + 0.5) }) },
+      // 6. "Call Mom... was not.": very close on the last line
+      { a: W(37), b: W(41), set: "kitchen", look: "bright", past: true, cam: move([NOTE[0] - 0.012, 1.235, -1.42], [NOTE[0] - 0.012, 1.235, -1.47], [NOTE[0] - 0.012, 1.225, -1.955], [NOTE[0] - 0.012, 1.225, -1.955], 34, 10), state: () => ({ noWoman: 1, magPop: 0, list: 3 }) },
+      // 7. "We found thousands of lists.": the wall screen fills with lists, the same last line on each
+      { a: W(41), b: W(46), set: "vitrine", look: "hall", past: false, cam: SCREEN, state: (t) => ({ item: ITEM2.list, wall: 600 + 99 * ramp(t, W(41), W(45)) }) },
+      // 8. "It is almost always the last line.": back on the fridge, the whole note (loop)
+      { a: W(46), b: 99, set: "kitchen", look: "bright", past: true, cam: move([NOTE[0], 1.33, -1.22], [NOTE[0], 1.33, -1.3], NOTE, NOTE, 36, 10), state: () => ({ noWoman: 1, magPop: 0, list: 3 }) },
+    ],
+  },
+  router: {
+    voice: "voice/daily_w2_router.mp3", end: 28.16, tag: "ARCHIVE ITEM 041",
+    starts: [0, 0.12, 0.42, 0.747, 0.832, 1.01, 1.627, 3.12, 3.893, 4.453, 5.573, 6.28, 7.168, 7.41, 7.813, 7.936, 8.053, 8.22, 9.2, 10.206, 11.467, 11.568, 11.8, 12.032, 12.96, 13.648, 13.888, 14.133, 14.467, 14.827, 14.9, 15.027, 15.408, 15.68, 16.274, 17.507, 18.16, 18.96, 20.22, 20.8, 21.02, 21.707, 22.6, 22.864, 23.177, 23.947, 24.688, 24.928, 25.16, 25.24, 25.52, 26.613, 26.9, 27.024, 27.34, 27.58, 27.824],
+    spec: "A small *box* / in your *hallway.* / *Blinking.* / All *night.* / *Every* night. / You only *noticed* it / when it *stopped.* / In *2140,* / we read / its *logs.* / It *knew* / when every *phone* / in the house / came *home.* / *Eleven* *forty.* / *One* *fifteen.* / *Three* oh *two.* / It never / *told* anyone. / It just kept / a *light* on... / until the *last* one / was *home.*",
+    shots: (W) => [
+      // 1. the little box on its shelf at night, its lights blinking
+      { a: 0, b: W(7), set: "hallway", look: "night", past: true, cam: move([RT[0] + 0.2, RT[1] + 0.12, RT[2] + 0.95], [RT[0] + 0.17, RT[1] + 0.1, RT[2] + 0.82], [RT[0], RT[1] + 0.02, RT[2] + 0.05], [RT[0], RT[1] + 0.02, RT[2] + 0.05], 36, 9), state: () => ({ ...NIGHT_HALL }) },
+      // 2. "All night. Every night.": the dark hallway, the only light is the box
+      { a: W(7), b: W(11), set: "hallway", look: "night", past: true, cam: move([-0.4, 1.5, 2.2], [-0.6, 1.5, 1.9], [-1.2, 1.3, -1.4], [-1.3, 1.3, -1.4], 44, 3), state: () => ({ ...NIGHT_HALL }) },
+      // 3. "You only noticed it when it stopped.": close again; the lights go out
+      { a: W(11), b: W(18), set: "hallway", look: "night", past: true, cam: move([RT[0] + 0.14, RT[1] + 0.08, RT[2] + 0.7], [RT[0] + 0.12, RT[1] + 0.07, RT[2] + 0.6], [RT[0], RT[1] + 0.02, RT[2] + 0.05], [RT[0], RT[1] + 0.02, RT[2] + 0.05], 34, 10), state: (t) => ({ ...NIGHT_HALL, blink: 1 - ramp(t, W(16), W(17)) }) },
+      // 4. "In 2140, we read its logs.": the gold room, the box in the case, dark
+      { a: W(18), b: W(24), set: "vitrine", look: "hall", past: false, cam: TO_CASE, state: () => ({ item: ITEM2.router }) },
+      // 5. "It knew when every phone in the house came home.": its log on the wall screen
+      { a: W(24), b: W(34), set: "vitrine", look: "hall", past: false, cam: SCREEN, state: (t) => ({ item: ITEM2.router, wall: 200 + 1 + ramp(t, W(24), W(27)) }) },
+      // 6. "Eleven forty. One fifteen. Three oh two.": closer; each time appears as it is said
+      { a: W(34), b: W(41), set: "vitrine", look: "hall", past: false, cam: SCREEN_NEAR, state: (t) => ({ item: ITEM2.router, wall: 202 + (t >= W(34) ? 1 : 0) + (t >= W(36) ? 1 : 0) + (t >= W(37) ? 1 : 0) + (t >= W(38) ? 1 : 0) + (t >= W(40) ? 1 : 0) }) },
+      // 7. "It never told anyone.": the hallway at night, the box blinking again
+      { a: W(41), b: W(45), set: "hallway", look: "night", past: true, cam: move([-1.0, 1.55, 0.8], [-1.15, 1.55, 0.5], [RT[0], RT[1], RT[2]], [RT[0], RT[1], RT[2]], 42, 4), state: () => ({ ...NIGHT_HALL }) },
+      // 8. "It just kept a light on...": the hall lamp comes on and stays on
+      { a: W(45), b: W(51), set: "hallway", look: "night", past: true, cam: move([0.7, 1.3, 1.5], [0.6, 1.35, 1.2], [0, 2.2, -0.8], [0, 2.25, -0.8], 44, 3), state: (t) => ({ lamp: ramp(t, W(46), W(47)), hallL: lerp(0.2, 0.9, ramp(t, W(46), W(47))) }) },
+      // 9. "until the last one was home.": a key turns in the front door; then the lamp goes out (loop)
+      { a: W(51), b: 99, set: "hallway", look: "night", past: true, cam: still([1.02, 1.04, -0.98], [1.25, 0.96, -1.3], 34, 9), state: (t) => ({ turn: ease(ramp(t, W(52), W(55))), lamp: 1 - ramp(t, W(56) + 0.2, W(56) + 0.4), hallL: lerp(0.9, 0.2, ramp(t, W(56) + 0.2, W(56) + 0.4)) }) },
+    ],
+  },
+  umbrella: {
+    voice: "voice/daily_w2_umbrella.mp3", end: 20.32, tag: "ARCHIVE ITEM 042",
+    starts: [0, 0.2, 0.52, 0.624, 0.907, 0.992, 1.2, 1.872, 3.3, 3.424, 3.74, 4.58, 4.68, 4.846, 5.173, 5.787, 6.686, 7.627, 7.726, 8.05, 8.24, 8.42, 8.547, 8.907, 9.02, 9.253, 9.58, 10.28, 11.342, 11.88, 13.166, 13.712, 13.904, 14.192, 14.38, 14.592, 15.1, 16.046, 16.377, 16.74, 16.857, 17.232, 17.416, 17.96, 18.82, 18.937, 19.34, 19.568, 19.84],
+    spec: "You carried / a *roof* / in your *hand.* / Then the *rain* / *stopped,* / and you *forgot* it. / In *2140,* / we opened / the *lost* and *found* / of *one* train station. / *Forty* *thousand* / *umbrellas.* / *Nobody* / ever came back / for them. / You *always* forgot / the things that / *protected* you... / the *moment* / you felt *safe.*",
+    shots: (W) => [
+      // 1. the whole umbrella, leaning by the front door
+      { a: 0, b: W(7), set: "hallway", look: "day", past: true, cam: move([1.35, 0.8, 0.2], [1.4, 0.75, 0.0], UMB, UMB, 40, 5), state: () => ({ umb: 1 }) },
+      // 2. "Then the rain stopped, and you forgot it.": the sunny hallway, the umbrella left in its corner
+      { a: W(7), b: W(15), set: "hallway", look: "day", past: true, cam: move([-0.2, 1.5, 2.3], [0.0, 1.45, 2.0], [0.9, 0.9, -1.4], [1.0, 0.85, -1.4], 44, 3), state: () => ({ umb: 1, sun: 2 }) },
+      // 3. "In 2140, we opened the lost and found of one train station.": the gold room, one umbrella in the case
+      { a: W(15), b: W(27), set: "vitrine", look: "hall", past: false, cam: TO_CASE, state: () => ({ item: ITEM2.umbrella }) },
+      // 4. "Forty thousand umbrellas.": the wall screen, the pile grows, the count runs to 40,000
+      { a: W(27), b: W(30), set: "vitrine", look: "hall", past: false, cam: SCREEN, state: (t) => ({ item: ITEM2.umbrella, wall: 300 + 99 * ease(ramp(t, W(27), W(29) + 0.3)) }) },
+      // 5. "Nobody ever came back for them.": the children walk past under the screen
+      { a: W(30), b: W(36), set: "vitrine", look: "hall", past: false, cam: still([-0.4, 1.3, 4.4], [-0.5, 1.8, -8], 44, 2, 0.05), state: (t) => ({ item: ITEM2.umbrella, wall: 399, kids: 1, kidX: lerp(-0.6, 0.6, ramp(t, W(30), W(36))) }) },
+      // 6. "You always forgot the things that protected you...": the handle in the case, close
+      { a: W(36), b: W(44), set: "vitrine", look: "hall", past: false, cam: move(caseCam(1.0, 0.35), caseCam(0.85, 0.3), [CASE[0], 1.06, 0], [CASE[0], 1.06, 0], 38, 9), state: () => ({ item: ITEM2.umbrella }) },
+      // 7. "the moment you felt safe.": back home, the umbrella by the door (loop)
+      { a: W(44), b: 99, set: "hallway", look: "day", past: true, cam: move([1.4, 0.75, 0.0], [1.42, 0.74, -0.1], UMB, UMB, 40, 5), state: () => ({ umb: 1 }) },
+    ],
+  },
+  candles: {
+    voice: "voice/daily_w2_candles.mp3", end: 27.28, tag: "ARCHIVE ITEM 043",
+    starts: [0, 0.28, 0.4, 1.06, 1.18, 1.456, 1.893, 2.04, 2.16, 2.76, 3.413, 3.92, 4.293, 4.46, 5.493, 5.977, 7.406, 7.737, 8.107, 8.32, 9.093, 9.552, 9.78, 10.133, 10.32, 10.7, 11.182, 11.787, 12.32, 13.333, 13.498, 14.78, 15.291, 15.92, 16.24, 16.72, 17.08, 17.248, 17.493, 17.84, 18.366, 18.66, 18.768, 18.992, 19.18, 19.78, 19.909, 20.336, 20.512, 21.06, 21.406, 21.72, 21.888, 22.68, 23.56, 23.808, 24.057, 24.464, 25.12, 25.627, 25.8, 26.064],
+    spec: "Once a *year,* / you set *fire* / to a *cake.* / And *everyone* / *sang* to you. / In *2140,* / nobody *counts* / their *years.* / So this *box* / of tiny *candles* / *confused* us. / Then we / *understood.* / *One* candle / for every *year* / you *made* it. / And before you / *blew* them out, / you closed / your *eyes* / and *wished* / for *something.* / You never / *told* anyone / *what.* / We still / don't *know.*",
+    shots: (W) => [
+      // 1. the whole cake on the table, seven candles burning, the room dark
+      { a: 0, b: W(9), set: "kitchen", look: "night", past: true, cam: move([CAKE[0], 1.2, 1.05], [CAKE[0], 1.15, 0.95], [CAKE[0], 0.9, CAKE[2]], [CAKE[0], 0.9, CAKE[2]], 38, 6), state: () => ({ noWoman: 1, cake: 0, night: 0.5 }) },
+      // 2. "And everyone sang to you.": wider, the glow on the table
+      { a: W(9), b: W(14), set: "kitchen", look: "night", past: true, cam: move([1.7, 1.55, 1.9], [1.3, 1.5, 2.1], [CAKE[0], 0.9, CAKE[2]], [CAKE[0], 0.9, CAKE[2]], 42, 4), state: () => ({ noWoman: 1, cake: 0, night: 0.5 }) },
+      // 3. "In 2140, nobody counts their years.": the children at the case
+      { a: W(14), b: W(20), set: "vitrine", look: "hall", past: false, cam: KIDS_AT_CASE, state: () => ({ item: ITEM2.candles, kids: 1 }) },
+      // 4. "So this box of tiny candles confused us.": the box in the case
+      { a: W(20), b: W(28), set: "vitrine", look: "hall", past: false, cam: move(caseCam(1.0, 0.3), caseCam(0.85, 0.26), [CASE[0], 1.05, 0], [CASE[0], 1.05, 0], 38, 9), state: () => ({ item: ITEM2.candles }) },
+      // 5. "Then we understood.": one child lifts her hands
+      { a: W(28), b: W(31), set: "vitrine", look: "hall", past: false, cam: KIDS_AT_CASE, state: () => ({ item: ITEM2.candles, kids: 1, kidUp: 1 }) },
+      // 6. "One candle for every year you made it.": from above, seven candles to count
+      { a: W(31), b: W(39), set: "kitchen", look: "night", past: true, cam: move([CAKE[0], 1.42, 0.95], [CAKE[0], 1.36, 0.88], [CAKE[0], 0.9, CAKE[2]], [CAKE[0], 0.9, CAKE[2]], 38, 8), state: () => ({ noWoman: 1, cake: 0, night: 0.5 }) },
+      // 7. "And before you blew them out,": close, the flames bend and go out
+      { a: W(39), b: W(45), set: "kitchen", look: "night", past: true, cam: move([CAKE[0], 1.08, 0.72], [CAKE[0], 1.06, 0.66], [CAKE[0], 0.97, CAKE[2]], [CAKE[0], 0.97, CAKE[2]], 36, 8), state: (t) => ({ noWoman: 1, cake: ramp(t, W(42), W(44)), smoke: ramp(t, W(42), W(45) + 0.6), night: 0.5 }) },
+      // 8. "you closed your eyes and wished for something.": smoke rising in the dark
+      { a: W(45), b: W(53), set: "kitchen", look: "night", past: true, cam: move([CAKE[0], 1.0, 0.8], [CAKE[0], 1.03, 0.74], [CAKE[0], 1.08, CAKE[2]], [CAKE[0], 1.12, CAKE[2]], 38, 6), state: (t) => ({ noWoman: 1, cake: 1, smoke: lerp(0.35, 0.65, ramp(t, W(45), W(53))), night: 0.4 }) },
+      // 9. "You never told anyone what.": the one burnt candle in the case
+      { a: W(53), b: W(58), set: "vitrine", look: "hall", past: false, cam: move([-0.6, 1.2, 0.62], [-0.6, 1.18, 0.54], [-0.6, 1.06, 0.12], [-0.6, 1.06, 0.12], 34, 10), state: () => ({ item: ITEM2.candles }) },
+      // 10. "We still don't know.": the cake burning again (loop)
+      { a: W(58), b: 99, set: "kitchen", look: "night", past: true, cam: move([CAKE[0], 1.22, 1.1], [CAKE[0], 1.2, 1.05], [CAKE[0], 0.9, CAKE[2]], [CAKE[0], 0.9, CAKE[2]], 38, 6), state: () => ({ noWoman: 1, cake: 0, night: 0.5 }) },
+    ],
+  },
+  calendar: {
+    voice: "voice/daily_w2_calendar.mp3", end: 25.12, tag: "ARCHIVE ITEM 044",
+    starts: [0, 0.2, 0.52, 0.68, 1, 1.18, 1.394, 1.669, 2.304, 2.92, 3.06, 4.091, 4.707, 5.733, 7.006, 7.973, 8.107, 8.28, 8.373, 8.832, 9.006, 10.987, 11.16, 11.507, 12.15, 12.69, 13.1, 13.58, 14.32, 14.89, 16.6, 17.978, 18.606, 18.92, 19.107, 19.467, 19.66, 19.9, 20.12, 20.293, 20.976, 21.38, 21.467, 21.568, 21.808, 22.607, 23.08, 23.232, 23.394, 23.653, 23.8, 23.96, 24.16, 24.44, 24.6, 24.784],
+    spec: "Every *night,* / you crossed out / one little *square.* / With a *pen.* / Before *sleep.* / In *2140,* / we found / a *calendar* / from *2026.* / *Three* *hundred* / *sixty-four* / *squares* / crossed *out.* / *One* *left.* / *Tonight.* / Our *historians* / *argued* for years / about why / you did it. / Then one / of them said: / *maybe* / you just *wanted* / to *see* / how *far* / you had *come.*",
+    shots: (W) => [
+      // 1. the whole calendar on the kitchen wall at night; the pen crosses out the 30th
+      { a: 0, b: W(8), set: "kitchen", look: "night", past: true, cam: move([CAL[0], 1.55, -1.7], [CAL[0], 1.52, -1.82], CAL, [CAL[0], 1.5, CAL[2]], 40, 5), state: (t) => ({ noWoman: 1, night: 0.6, cal: 29 + ramp(t, 0.5, 1.7), pen: Math.sin(Math.PI * ramp(t, 0.3, 1.9)) }) },
+      // 2. "With a pen. Before sleep.": close on the red cross and the pen
+      { a: W(8), b: W(13), set: "kitchen", look: "night", past: true, cam: move([-0.74, 1.3, -2.45], [-0.75, 1.29, -2.52], [-0.78, 1.27, -2.885], [-0.78, 1.27, -2.885], 34, 10), state: () => ({ noWoman: 1, night: 0.6, cal: 30 }) },
+      // 3. "In 2140, we found a calendar from 2026.": the gold room, the December page in the case
+      { a: W(13), b: W(21), set: "vitrine", look: "hall", past: false, cam: TO_CASE, state: () => ({ item: ITEM2.calendar }) },
+      // 4. "Three hundred sixty-four squares crossed out.": the whole year on the wall screen, crossed square by square
+      { a: W(21), b: W(27), set: "vitrine", look: "hall", past: false, cam: SCREEN, state: (t) => ({ item: ITEM2.calendar, wall: 500 + 99 * ramp(t, W(21), W(26)) }) },
+      // 5. "One left.": the 31st on the page in the case, ringed in gold
+      { a: W(27), b: W(29), set: "vitrine", look: "hall", past: false, cam: still([-0.56, 1.15, 0.26], [-0.56, 1.12, -0.05], 34, 10), state: () => ({ item: ITEM2.calendar }) },
+      // 6. "Tonight.": the 31st on the kitchen wall
+      { a: W(29), b: W(30), set: "kitchen", look: "night", past: true, cam: still([-0.73, 1.28, -2.55], [-0.734, 1.263, -2.885], 34, 10), state: () => ({ noWoman: 1, night: 0.6, cal: 30 }) },
+      // 7. "Our historians argued for years about why you did it.": the children at the case
+      { a: W(30), b: W(40), set: "vitrine", look: "hall", past: false, cam: KIDS_AT_CASE, state: () => ({ item: ITEM2.calendar, kids: 1 }) },
+      // 8. "Then one of them said:": one lifts her hands
+      { a: W(40), b: W(45), set: "vitrine", look: "hall", past: false, cam: move([-0.4, 1.25, 3.5], [-0.45, 1.25, 3.2], CASE, CASE, 40, 4), state: () => ({ item: ITEM2.calendar, kids: 1, kidUp: 1 }) },
+      // 9. "maybe you just wanted to see how far you had come.": the calendar on the kitchen wall, pulling back (loop)
+      { a: W(45), b: 99, set: "kitchen", look: "night", past: true, cam: move([CAL[0], 1.5, -1.95], [CAL[0], 1.55, -1.7], [CAL[0], 1.5, CAL[2]], CAL, 40, 5), state: () => ({ noWoman: 1, night: 0.6, cal: 30 }) },
+    ],
+  },
 };
 
 // ------------------------------------------------------------------ captions
@@ -185,7 +380,7 @@ const get = (k: string) => {
   if (!cache[k]) { const d = DAILY[k]; cache[k] = { shots: d.shots((i) => d.starts[i]), cs: chunks(d) }; }
   return cache[k];
 };
-const setup = (w: World) => { const m = new Milk(w); new Museum(w, m); };
+const setup = (w: World) => { const m = new Milk(w); const mu = new Museum(w, m); new Objects2(w, m, mu); };
 
 export const DailyShort: React.FC<{ which: string }> = ({ which }) => {
   const d = DAILY[which], { shots, cs } = get(which);

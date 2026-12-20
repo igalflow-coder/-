@@ -111,7 +111,7 @@ const magnetTex = (kind: number) => canvasTex(256, 256, (g) => {
 });
 const ease01 = (x: number) => { const u = cl(x); return u * u * (3 - 2 * u); };
 /** the brass plate under the case. v = item * 100000 + the "found in" count for the alarm clock */
-const PLATE: [string, string][] = [["ITEM 031 · ALARM CLOCK", "FOUND IN # BEDROOMS"], ["ITEM 036 · 7 KEYS, 1 COAT", "THE DOORS: 6 GONE, 1 LOCKED"], ["ITEM 037 · FRIDGE MAGNETS", "11 PICTURES, 1 KITCHEN"], ["ITEM 035 · FLOOR MACHINE", "SEE ITS LOG ON THE WALL"]];
+export const PLATE: [string, string][] = [["ITEM 031 · ALARM CLOCK", "FOUND IN # BEDROOMS"], ["ITEM 036 · 7 KEYS, 1 COAT", "THE DOORS: 6 GONE, 1 LOCKED"], ["ITEM 037 · FRIDGE MAGNETS", "11 PICTURES, 1 KITCHEN"], ["ITEM 035 · FLOOR MACHINE", "SEE ITS LOG ON THE WALL"]];
 const plateDraw = (g: G, v: number, W: number, H: number) => {
   const it = Math.floor(v / 100000), n = v % 100000;
   const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, "#e8c97a"); gr.addColorStop(0.5, "#c9a35a"); gr.addColorStop(1, "#8a6a30");
@@ -140,7 +140,10 @@ const plateTex = (text: string) => canvasTex(512, 140, (g) => {
 /** the archive wall screen. v < 100: a landscape that drifts (v = seconds); v >= 100: the machine's log, v - 100 = lines shown */
 const LOG = ["06:02  DOG AWAKE  >  PAUSE", "06:40  DOG BARKING  >  RETREAT", "09:15  HOUSE EMPTY  >  CLEAN", "13:38  DOG ASLEEP  >  QUIET MODE",
   "13:39  WAIT", "14:52  WAIT", "16:20  DOG AWAKE  >  STAY STILL", "17:05  DOG CLOSE  >  STAY STILL", "21:30  DOG ASLEEP  >  QUIET MODE", "21:31  WAIT"];
+/** more wall-screen modes (v >= 200) added by the second week of objects (objects2.ts) */
+export const WALL_EXT: { draw?: (g: G, v: number, W: number, H: number) => void } = {};
 const wallDraw = (g: G, v: number, W: number, H: number) => {
+  if (v >= 200 && WALL_EXT.draw) { WALL_EXT.draw(g, v, W, H); return; }
   if (v >= 100) {
     g.fillStyle = "#0a1022"; g.fillRect(0, 0, W, H);
     g.fillStyle = "#6eebff"; g.font = `bold 52px ${ANTON}, ${SANS}`; g.textAlign = "center"; g.textBaseline = "alphabetic"; g.fillText("MACHINE LOG · 2026", W / 2, 110);
@@ -304,7 +307,7 @@ export class Museum {
   // bedroom
   clock!: ReturnType<typeof alarmClock>; dial!: DynTex; sunRoom!: THREE.PointLight; blanket!: THREE.Mesh; dawn!: THREE.Mesh;
   // hallway
-  ring!: ReturnType<typeof keyRing>; lockKey!: THREE.Group; doors: THREE.Group[] = []; signs: THREE.Mesh[] = []; doorGlow!: THREE.Mesh; dust!: THREE.Points;
+  ring!: ReturnType<typeof keyRing>; lockKey!: THREE.Group; hallLight!: THREE.PointLight; doors: THREE.Group[] = []; signs: THREE.Mesh[] = []; doorGlow!: THREE.Mesh; dust!: THREE.Points;
   // kitchen additions (the milk kitchen): magnets, dog, floor machine, threads
   magnets: THREE.Group[] = []; dogTex: THREE.Texture[][] = []; dog!: Actor; bot!: ReturnType<typeof floorBot>; dogThread!: Thread; botThread!: Thread; nightLight!: THREE.PointLight;
   // vitrine (2140)
@@ -394,7 +397,7 @@ export class Museum {
     const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
     this.dust = new THREE.Points(geo, new THREE.PointsMaterial({ color: "#fff0d0", size: 0.03, transparent: true, opacity: 0 }));
     this.dust.layers.set(NOINK); R.add(this.dust);
-    const L = new THREE.PointLight("#fff0d8", 1.5, 8, 2); L.position.set(0, 2.4, 0.5); R.add(L);
+    const L = new THREE.PointLight("#fff0d8", 1.5, 8, 2); L.position.set(0, 2.4, 0.5); R.add(L); this.hallLight = L;
   }
 
   private kitchenAdd() {
@@ -499,6 +502,7 @@ export class Museum {
     this.ring.swing.rotation.z = Math.sin(t * 3.2) * 0.25 * sw;
     this.ring.swing.rotation.y = Math.sin(t * 2.1) * 0.3 * sw;
     this.lockKey.rotation.z = -(st.turn ?? 0) * Math.PI / 2;
+    this.hallLight.intensity = st.hallL ?? 1.5;
     // count: the signs light up one by one (1..7); gone: doors 1-6 sink away one after the other
     this.doors.forEach((d, i) => { const g = i < 6 ? cl((st.gone ?? 0) * 2.2 - i * 0.22) : 0; d.position.y = -3.0 * g * g; d.visible = g < 0.99; });
     this.signs.forEach((s, i) => { const on = cl((st.count ?? 7) - i) ; const pop = (st.count ?? 7) - i > 0 && (st.count ?? 7) - i < 1 ? 1 + 0.25 * Math.sin(on * Math.PI) : 1; s.scale.setScalar(pop); (s.material as THREE.MeshBasicMaterial).color.setScalar(0.45 + 0.75 * on); });
