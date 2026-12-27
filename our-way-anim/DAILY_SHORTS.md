@@ -14,3 +14,11 @@ Compositions Daily-mug ... Daily-calendar (objects in src/videos/elian/objects2.
 For each k in mug switch list router umbrella candles calendar:
   npx remotion render src/index.ts Daily-%k% out/daily_w2_%k%_raw.mp4 --gl=angle
   set SHORT=1&& node ep3_sound.mjs out/daily_w2_%k%_raw.mp4 "out/<final>.mp4" public/voice/daily_w2_%k%.mp3
+
+## New openings (27.12.2026)
+Studio stay-or-swipe numbers: shorts that open on "you" + a secret keep viewers (milk 63%, dog 45%), object descriptions lose them (alarm 7%).
+Compositions Daily-switch2, Daily-umbrella2, Daily-candles2, Daily-calendar2: same shorts, first sentence replaced by a new hook line
+(voices public/voice/daily_w2_<k>_v2.mp3, built from /mnt/project-files/daily_shorts/hooks_v2/). See rehook() in DailyShort.tsx.
+For each k in switch2 umbrella2 candles2 calendar2 (k without the 2 is the voice name):
+  npx remotion render src/index.ts Daily-%k% out/daily_w2_%k%_raw.mp4 --gl=angle
+  set SHORT=1&& node ep3_sound.mjs out/daily_w2_%k%_raw.mp4 "out/<final>.mp4" public/voice/daily_w2_<k>_v2.mp3

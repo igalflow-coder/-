@@ -334,6 +334,28 @@ export const DAILY: Record<string, Def> = {
   },
 };
 
+
+// ------------------------------------------------------------------ new openings (27.12)
+// The stay-or-swipe numbers showed that shorts opening on "you" plus a secret keep viewers.
+// rehook swaps the first sentence for a new hook line: the voice file has the hook, a short
+// pause, then the old recording from its second sentence on. Shots keep their old word
+// indices; indices inside the old first sentence are spread over the hook line.
+function rehook(base: Def, voice: string, hook: string, nOld: number, hookEnd: number, end: number, starts: number[]): Def {
+  const parts = base.spec.split("/");
+  let n = 0, k = 0;
+  while (n < nOld) { n += parts[k].trim().split(/\s+/).length; k++; }
+  if (n !== nOld) throw new Error("hook must replace whole caption chunks");
+  const nNew = hook.split("/").reduce((a, c) => a + c.trim().split(/\s+/).length, 0);
+  return { ...base, voice, end, starts, spec: hook + " / " + parts.slice(k).join("/").trim(),
+    shots: (W) => base.shots((i) => (i < nOld ? (i / nOld) * hookEnd : W(i - nOld + nNew))) };
+}
+Object.assign(DAILY, {
+  switch2: rehook(DAILY.switch, "voice/daily_w2_switch_v2.mp3", "Your *hand* / knew *something* / you never *noticed.*", 8, 2.24, 21.25, [0, 0.24, 0.608, 0.84, 1.24, 1.4, 1.67, 2.77, 3.444, 4.583, 4.898, 5.154, 5.442, 5.623, 5.778, 6.077, 6.61, 7.117, 7.218, 7.469, 8.083, 8.234, 8.451, 9.507, 9.944, 10.111, 10.311, 10.438, 10.817, 11.144, 11.651, 12.195, 12.504, 12.711, 13.107, 13.751, 14.362, 15.038, 15.838, 16.231, 16.387, 17.271, 17.611, 17.875, 18.165, 18.424, 18.584, 18.915, 19.555, 19.875, 20.179, 20.411, 20.571, 20.771]),
+  umbrella2: rehook(DAILY.umbrella, "voice/daily_w2_umbrella_v2.mp3", "*Something* / that *protected* you / is still *waiting* / at the *station.*", 7, 2.88, 21.858, [0, 0.336, 0.456, 1.02, 1.333, 1.64, 1.88, 2.187, 2.26, 2.38, 3.41, 4.838, 4.962, 5.278, 6.118, 6.218, 6.384, 6.711, 7.325, 8.224, 9.165, 9.264, 9.588, 9.778, 9.958, 10.085, 10.445, 10.558, 10.791, 11.118, 11.818, 12.88, 13.418, 14.704, 15.25, 15.442, 15.73, 15.918, 16.13, 16.638, 17.584, 17.915, 18.278, 18.395, 18.77, 18.954, 19.498, 20.358, 20.475, 20.878, 21.106, 21.378]),
+  candles2: rehook(DAILY.candles, "voice/daily_w2_candles_v2.mp3", "You asked / for *something* / with your eyes *closed.* / You never / *told* anyone.", 9, 3.68, 28.73, [0, 0.2, 0.42, 0.512, 0.832, 0.976, 1.104, 1.429, 2.1, 2.68, 2.928, 3.189, 4.21, 4.863, 5.37, 5.743, 5.91, 6.943, 7.427, 8.856, 9.187, 9.557, 9.77, 10.543, 11.002, 11.23, 11.583, 11.77, 12.15, 12.632, 13.237, 13.77, 14.783, 14.948, 16.23, 16.741, 17.37, 17.69, 18.17, 18.53, 18.698, 18.943, 19.29, 19.816, 20.11, 20.218, 20.442, 20.63, 21.23, 21.359, 21.786, 21.962, 22.51, 22.856, 23.17, 23.338, 24.13, 25.01, 25.258, 25.507, 25.914, 26.57, 27.077, 27.25, 27.514]),
+  calendar2: rehook(DAILY.calendar, "voice/daily_w2_calendar_v2.mp3", "You did this / every *night.* / We *argued* for years / about *why.*", 8, 3.76, 27.106, [0, 0.2, 0.352, 0.547, 0.933, 1.52, 2.057, 2.44, 2.627, 3.0, 3.32, 4.29, 4.906, 5.046, 6.077, 6.693, 7.719, 8.992, 9.959, 10.093, 10.266, 10.359, 10.818, 10.992, 12.973, 13.146, 13.493, 14.136, 14.676, 15.086, 15.566, 16.306, 16.876, 18.586, 19.964, 20.592, 20.906, 21.093, 21.453, 21.646, 21.886, 22.106, 22.279, 22.962, 23.366, 23.453, 23.554, 23.794, 24.593, 25.066, 25.218, 25.38, 25.639, 25.786, 25.946, 26.146, 26.426, 26.586, 26.77]),
+});
+
 // ------------------------------------------------------------------ captions
 type Chunk = { a: number; b: number; text: string };
 const chunks = (d: Def): Chunk[] => {
