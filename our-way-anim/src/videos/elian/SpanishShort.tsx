@@ -74,7 +74,7 @@ export const SpanishShort: React.FC<{ which: string }> = ({ which }) => {
       {which === "mirror" && <MirrorPicture t={t} f={f} />}
       {which === "mirror" && d.titles && <MirrorTitles tau={tau} at={d.titles} />}
       {which === "third" && d.titles && <AbsoluteFill style={{ justifyContent: "flex-start", alignItems: "center", paddingTop: 1230, opacity: clamp01(Math.min((tau - d.titles[0]) / 0.3, (d.titles[1] - tau) / 0.3)) }}>
-        <div style={{ ...GOLD, fontSize: 92, letterSpacing: 4, whiteSpace: "nowrap", textShadow: "none", WebkitTextStroke: "14px #1c1206", paintOrder: "stroke fill" }}>EL TERCER ESPEJO</div></AbsoluteFill>}
+        <div style={{ ...GOLD, fontSize: 80, letterSpacing: 2, whiteSpace: "nowrap", textShadow: "none", WebkitTextStroke: "14px #1c1206", paintOrder: "stroke fill" }}>EL TERCER ESPEJO</div></AbsoluteFill>}
       {which === "dog" && <Tag text="ARCHIVO · OBJETO 035" />}
       {line && <AbsoluteFill style={{ justifyContent: "flex-start", alignItems: "center", paddingTop: 250 }}>
         <div style={{ fontFamily: SANS, fontWeight: 600, fontSize: 38, color: "#ffffff", textAlign: "center", maxWidth: 1020, lineHeight: 1.2, WebkitTextStroke: "6px #0b0a0c", paintOrder: "stroke fill" }}>{line[1]}</div>
