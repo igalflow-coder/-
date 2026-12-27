@@ -1,0 +1,87 @@
+<canvas id=c width=1080 height=1920></canvas><script>
+const c=document.getElementById('c'),x=c.getContext('2d');
+const INK='#16233f',GOLD='#c8922a',CY='#18a7c4',PAPER='#f5efe2';
+let T=0,boil=0,seed=0;
+function rnd(n){let s=Math.sin(n*127.1+boil*311.7+seed*74.7)*43758.5453;return s-Math.floor(s)}
+const cl=v=>Math.max(0,Math.min(1,v)),ease=v=>{v=cl(v);return v*v*(3-2*v)};
+function spl(p,closed){if(p.length<3)return seg(p);let o=[],n=p.length,g=i=>closed?p[(i+n)%n]:p[Math.max(0,Math.min(n-1,i))];
+ for(let i=0;i<(closed?n:n-1);i++){let a=g(i-1),b=g(i),d=g(i+1),e=g(i+2);for(let k=0;k<14;k++){let t=k/14,t2=t*t,t3=t2*t;
+ o.push([0,1].map(j=>.5*(2*b[j]+(d[j]-a[j])*t+(2*a[j]-5*b[j]+4*d[j]-e[j])*t2+(3*b[j]-a[j]-3*d[j]+e[j])*t3)))}}o.push(closed?p[0]:p[n-1]);return o}
+function seg(p){let o=[];for(let i=0;i<p.length-1;i++)for(let k=0;k<12;k++)o.push([p[i][0]+(p[i+1][0]-p[i][0])*k/12,p[i][1]+(p[i+1][1]-p[i][1])*k/12]);o.push(p[p.length-1]);return o}
+// L: draw freehand line. o:{t0,d,col,w,s(straight),z(closed),fill}
+function L(p,o={}){seed++;let q=o.s?seg(o.z?[...p,p[0]]:p):spl(p,o.z);let pr=o.d===0?1:ease((T-(o.t0||0))/(o.d||.5));if(o.t1&&T>o.t1)pr*=1-ease((T-o.t1)/.5);if(pr<=0.01)return;
+ let a=o.j??3.2;q=q.map((v,i)=>{let k=i/5,f=k%1,m=Math.floor(k),n=h=>(rnd(m+h)*(1-f)+rnd(m+1+h)*f-.5)*2*a;return[v[0]+n(0),v[1]+n(500)]});
+ let N=Math.max(2,Math.ceil(q.length*pr));x.lineCap=x.lineJoin='round';
+ if(o.fill&&pr>.95){x.beginPath();q.forEach((v,i)=>i?x.lineTo(...v):x.moveTo(...v));x.fillStyle=o.fill;x.fill()}
+ if(o.w===0)return;x.strokeStyle=o.col||INK;x.lineWidth=o.w||8;x.beginPath();for(let i=0;i<N;i++)i?x.lineTo(...q[i]):x.moveTo(...q[i]);x.stroke()}
+function W(s,X,Y,sz,o={}){if(T<(o.t0||0))return;x.save();x.translate(X,Y);x.rotate((o.r||0)+(rnd(9)-.5)*.008);x.font=`${sz}px ${o.f||'Patrick'}`;x.textAlign=o.al||'center';x.fillStyle=o.col||INK;x.fillText(s,0,0);x.restore()}
+const circ=(X,Y,r,ry=r,n=10)=>Array.from({length:n},(_,i)=>[X+r*Math.cos(i/n*6.283-1.2),Y+ry*Math.sin(i/n*6.283-1.2)]);
+function table(X,Y,w,o={}){let h=w*.55,k=w*.13;L([[X-w/2+k,Y-k],[X+w/2+k,Y-k],[X+w/2-k,Y+k*.5],[X-w/2-k,Y+k*.5]],{s:1,z:1,...o,fill:o.fill||PAPER});
+ for(const [a,b] of[[X-w/2-k+18,Y+k*.5],[X+w/2-k-18,Y+k*.5]])L([[a,b],[a+4,b+h]],{s:1,...o});
+ L([[X-w/2+k+10,Y+k*.5],[X-w/2+k+10,Y+h-10]],{s:1,...o,w:5});L([[X+w/2+k-14,Y-k+8],[X+w/2+k-14,Y+h-10]],{s:1,...o,w:5})}
+// person: base feet (X,Y), scale s, f facing, pose arms targets
+function person(X,Y,s,o={}){let f=o.f||1,P=(a,b)=>[X+a*s*f,Y+b*s],q={t0:o.t0,d:o.d};
+ let st=o.walk!=null?Math.sin(o.walk)*52:24;
+ L([P(-st,0),P(-st*.5+4,-75),P(0,-165)],q);L([P(st,0),P(st*.6+6,-75),P(0,-165)],q);
+ L([P(-st,0),P(-st+26,0)],{...q,s:1});L([P(st,0),P(st+26,0)],{...q,s:1});
+ let ln=o.lean||0;L([P(0,-165),P(ln*.4-6,-240),P(ln,-325)],q);
+ let H=[ln+6,-385];L(circ(X+H[0]*s*f,Y+H[1]*s,50*s,56*s),{...q,z:1,fill:PAPER});
+ (o.arms||[[60,-230],[-40,-210]]).forEach(a=>L([P(ln,-310),P((ln+a[0])/2+(a[2]||0),(a[1]-310)/2+30),P(a[0],a[1])],q));
+ let e=P(H[0]+24,H[1]-6);if(T>(o.t0||0)+.2&&!o.closed){x.fillStyle=INK;x.beginPath();x.arc(e[0],e[1],5.5*s,0,7);x.fill()}
+ if(o.closed)L([P(H[0]+14,H[1]-6),P(H[0]+24,H[1]-1),P(H[0]+34,H[1]-6)],{...q,w:5,j:1});
+ if(o.smile)L([P(H[0]+12,H[1]+18),P(H[0]+26,H[1]+27),P(H[0]+40,H[1]+16)],{...q,w:5,j:1});
+ L([P(H[0]+54,H[1]-2),P(H[0]+66,H[1]+8),P(H[0]+52,H[1]+12)],{...q,w:6,j:1.5});
+ if(o.bun){L(circ(X+(H[0]-44)*s*f,Y+(H[1]-46)*s,24*s),{...q,z:1,fill:INK});L([P(-6,-300),P(-52,-90),P(58,-90),P(8,-300)],{...q,s:1})}
+ else for(const h of[-26,-6,14])L([P(H[0]+h,H[1]-52),P(H[0]+h-14,H[1]-86)],{...q,w:6})}
+function phone(X,Y,s,o={}){let w=230*s,h=430*s;L([[X-w,Y-h],[X+w,Y-h],[X+w,Y+h],[X-w,Y+h]],{s:1,z:1,fill:'#fffaf0',w:11,...o});L([[X-40,Y-h+34],[X+40,Y-h+34]],{s:1,w:7,...o})}
+function bub(X,Y,w,h,col,o={}){L([[X-w/2,Y-h/2+20],[X-w/2+24,Y-h/2],[X+w/2-24,Y-h/2],[X+w/2,Y-h/2+20],[X+w/2,Y+h/2-20],[X+w/2-24,Y+h/2],[X-w/2+24,Y+h/2],[X-w/2,Y+h/2-20]],{s:1,z:1,col,w:7,fill:'#fffaf0',d:.3,j:2,...o})}
+function clock(X,Y,r,m,col,o={}){L(circ(X,Y,r,r,14),{z:1,fill:'#fffaf0',w:11,...o});for(let i=0;i<12;i++){let a=i/12*6.283;L([[X+r*.82*Math.sin(a),Y-r*.82*Math.cos(a)],[X+r*.92*Math.sin(a),Y-r*.92*Math.cos(a)]],{s:1,w:6,j:1,...o})}
+ if(m>.3){x.globalAlpha=.3;x.fillStyle=col;x.beginPath();x.moveTo(X,Y);x.arc(X,Y,r*.76,-1.5708,-1.5708+Math.min(m,59.99)/60*6.283);x.fill();x.globalAlpha=1}
+ let a=m/60*6.283;L([[X,Y],[X+r*.74*Math.sin(a),Y-r*.74*Math.cos(a)]],{s:1,w:12,col,d:0})}
+const G=1180;const ground=(o={})=>L([[40,G+6],[300,G-3],[620,G+4],[1040,G-2]],{w:6,...o});
+function wave(X,Y,w,col){for(let r=0;r<4;r++)for(let k=0;k<5;k++)for(const R of[1,.6,.25]){let cx=X-w/2+w*(k+.5+(r%2?.5:0)-.25)/5,cy=Y-w/2+w*(r+1)/4.4,q=w/10*R;if(cx+q>X+w/2||cx-q<X-w/2)continue;L([[cx-q,cy],[cx-q*.7,cy-q*.75],[cx,cy-q],[cx+q*.7,cy-q*.75],[cx+q,cy]],{w:4.5,col,j:1,d:0})}}
+function scallop(X,Y,w,n,o){for(let i=0;i<n;i++){let a=X+w*i/n,b=w/n;L([[a,Y],[a+b*.2,Y+b*.45],[a+b*.5,Y+b*.6],[a+b*.8,Y+b*.45],[a+b,Y]],{...o,t0:(o.t0||0)+i*.05,d:.15})}}
+function sew(X,Y,t0){let o={t0,d:.5};L([[X-150,Y],[X+150,Y]],{s:1,...o});L([[X-130,Y],[X-130,Y-34],[X+120,Y-34],[X+120,Y]],{s:1,z:1,...o,fill:'#fffaf0'});L([[X+105,Y-34],[X+108,Y-190],[X-60,Y-196],[X-116,Y-180],[X-116,Y-112],[X-66,Y-108],[X-46,Y-142],[X+44,Y-140],[X+48,Y-34]],{s:1,z:1,...o,fill:'#fffaf0'});L([[X-90,Y-110],[X-90,Y-44+9*Math.sin(T*40)]],{s:1,...o,w:5});L(circ(X+134,Y-150,28),{z:1,...o,w:7});L([[X+20,Y-194],[X+20,Y-236]],{s:1,...o,w:22,col:GOLD});L([[X+20,Y-225],[X-60,Y-215],[X-90,Y-190]],{...o,w:4,col:GOLD});L([[X-60,Y-38],[X-170,Y-36],[X-200,Y+50],[X-190,Y+130]],{...o,w:9,col:GOLD});L([[X-140,Y],[X-150,G]],{s:1,...o});L([[X+140,Y],[X+150,G]],{s:1,...o})}
+const S=[
+[0,3.7,'YOU SAVED *TEN MINUTES.* IT TOOK YOU AN *HOUR.*',GOLD,()=>{ground({d:0});table(540,850,600,{d:0});
+  let hem=[];for(let i=0;i<=16;i++)hem.push([150+i*40,1000+(i%2?16:-6)]);let y0=846;
+  L([[150,y0+28],[144,930],...hem,[796,930],[790,y0+28]],{col:GOLD,w:8,t0:-.4,d:1.1,t1:2.3});L([[790,y0+22],[925,745],[935,880]],{col:GOLD,w:8,t0:0,d:.8,t1:2.3});
+  if(T>1.3){L([[430,1045],[650,1045],[650,1125],[430,1125]],{s:1,z:1,w:5,t0:1.3,d:.3,fill:'#fffaf0'});W('ITEM 045',540,1103,48,{t0:1.6})}}],
+[3.7,5.9,'THE OLD WAY. HE *MEASURED* IT.',GOLD,()=>{ground({d:0});table(620,G-308,560,{d:0});let e=ease((T-.3)/1.1);person(230,G,1.25,{d:0,lean:30+20*e,arms:[[110,-240],[60+70*e,-235]]});
+  L([[365,868],[365+(885-365)*e,866]],{s:1,col:GOLD,w:16,d:0});for(let i=1;i<13;i++)if(i/13<e)L([[365+i*40,860],[365+i*40,886]],{s:1,w:4,d:0,j:1})}],
+[5.9,7.4,'*TWO* NUMBERS.',GOLD,()=>{L([[250,480],[800,450],[840,1110],[280,1140]],{s:1,z:1,fill:'#fffaf0',d:.25});W('180',425,795,205,{t0:.25,r:-.05});W('x',590,790,130,{t0:.5});W('90',705,783,205,{t0:.7,r:-.05});L([[330,880],[540,865],[790,860]],{t0:.8,d:.3,col:GOLD,w:10});
+  let px=interp([[.2,520],[.7,820],[.8,330],[1.1,790]],T);L([[px,840],[px+130,640]],{s:1,w:20,d:0,col:GOLD});L([[px,840],[px+12,822]],{s:1,w:10,d:0})}],
+[7.4,9.8,'HE WALKED TO THE *SEAMSTRESS*.',GOLD,()=>{L([[0,G],[300,G-3],[620,G+4],[1080,G]],{w:9,col:GOLD,t0:0,d:1.6});sew(720,960,0);person(935,G,1.15,{f:-1,bun:1,smile:1,arms:[[110,-215],[150,-205]],d:.3});
+  let X=-40+330*cl(T/2);person(X,G,1.15,{d:0,walk:T<2?T*9:.5,arms:[[70,-250],[-40,-210]]});L([[X+70,G-330],[X+130,G-340],[X+138,G-270],[X+78,G-262]],{s:1,z:1,w:5,d:0,fill:'#fffaf0'})}],
+[9.8,11.4,'*TEN* MINUTES.',GOLD,()=>{clock(540,800,270,10*ease(T/.7),GOLD,{d:.2})}],
+[11.4,13.2,'THEN LIFE GOT *EASY*.',CY,()=>{phone(540,810,.92,{d:.4});for(let i=0;i<14;i++){let a=i/14*6.283+T*.35;L([[540+Math.cos(a)*390,810+Math.sin(a)*425],[540+Math.cos(a)*450,810+Math.sin(a)*470]],{s:1,col:CY,w:9,t0:.3,d:.2})}W('EASY LIFE!',540,790,96,{t0:.35,col:CY,r:-.06});W('no more',540,905,58,{t0:.6});W('measuring',540,965,58,{t0:.6})}],
+[13.2,15.9,'HE SENT ONE PHOTO. *WHAT SIZE* DO I NEED?',CY,()=>{phone(540,820,1,{d:0});bub(580,680,300,240,INK,{t0:.2});if(T>.45)table(575,665,170,{d:.4,t0:.45,w:5,fill:'#fffaf0'});bub(560,880,340,96,INK,{t0:1.1});W('what size?',560,898,56,{t0:1.3})}],
+[15.9,17.7,'THE MACHINE ANSWERED IN *ONE SECOND*.',CY,()=>{phone(540,820,1,{d:0});bub(520,700,360,190,CY,{t0:.1});W('180 x 90',520,728,90,{t0:.25,col:CY});L([[440,890],[510,960],[660,800]],{s:1,col:CY,w:20,t0:.6,d:.3})}],
+[17.7,19.1,'AND THEN IT *ASKED*...',CY,()=>{phone(540,820,1,{d:0});bub(480,700,250,120,CY,{t0:0});for(let i=0;i<3;i++){x.fillStyle=CY;x.beginPath();x.arc(420+i*60,700-14*Math.max(0,Math.sin(T*9-i)),15,0,7);x.fill()}}],
+[19.1,22.2,'THERE ARE *1,900* FABRICS. SHALL WE CHOOSE?',CY,()=>{let n=Math.min(42,Math.floor(T*20));for(let i=0;i<n;i++){let a=170+(i%6)*148,b=440+Math.floor(i/6)*112,t=i/20;L([[a-54,b-40],[a+54,b-44],[a+56,b+40],[a-52,b+44]],{s:1,z:1,w:5,t0:t,d:.15,fill:['#fffaf0','#d9eef2','#efdcb2','#fffaf0'][i*7%4],j:2});
+   let k=i*5%4;if(k==0)for(const d of[-22,2,26])L([[a-46,b+d],[a+48,b+d]],{s:1,w:3,t0:t+.1,d:.1,j:1});if(k==1)for(const d of[-28,0,28])L(circ(a+d,b,7,7,6),{z:1,w:3,t0:t+.1,d:.1,j:.5});if(k==2)for(const d of[-30,0,30])L([[a+d-14,b+34],[a+d+14,b-34]],{s:1,w:3,t0:t+.1,d:.1,j:1})}
+   if(T>.5){x.fillStyle=PAPER;x.fillRect(290,690,500,190);L([[290,690],[790,690],[790,880],[290,880]],{s:1,z:1,col:CY,d:0});W(Math.floor(1900*ease((T-.5)/1.5)).toLocaleString('en'),540,840,170,{col:CY})}}],
+[22.2,24.3,'STRAIGHT EDGE, OR *SCALLOPED*?',CY,()=>{for(const[Y,k]of[[470,0],[850,1]]){let o={t0:k*.7,d:.4};L([[230,Y+210],[230,Y],[850,Y],[850,Y+210]],{s:1,...o});if(k)scallop(230,Y+210,620,8,{t0:1,col:CY,w:9});else L([[230,Y+210],[850,Y+210]],{s:1,t0:.3,d:.3,col:CY,w:9})}}],
+[24.3,26.6,'HAVE YOU SEEN THIS ONE, FROM *JAPAN*?',CY,()=>{let w=560;L([[260,510],[820,510],[820,1070],[260,1070]],{s:1,z:1,d:.25,fill:'#fffaf0',w:9});if(T>.25)wave(540,790,w,CY);if(T>.8)for(const[a,b]of[[870,480],[200,560],[890,1090]])for(let i=0;i<4;i++){let g=i*.785;L([[a-36*Math.cos(g),b-36*Math.sin(g)],[a+36*Math.cos(g),b+36*Math.sin(g)]],{s:1,w:6,col:GOLD,t0:.8,d:.2,j:1})}}],
+[26.6,28.8,'*ONE HOUR.*',CY,()=>{clock(540,800,270,10+50*ease(T/1.1),CY,{d:0});let p=[];for(let i=0;i<46;i++){let a=i*1.05;p.push([540+(330+70*Math.sin(i*2.3))*Math.cos(a),800+(330+70*Math.cos(i*1.7))*Math.sin(a)])}L(p,{col:CY,w:6,t0:0,d:1.8})}],
+[28.8,31.5,'HE WAS SURE HE HAD *SAVED TIME*.',CY,()=>{ground({d:0});table(690,G-275,500,{d:0});person(250,G,1.25,{d:0,smile:1,arms:[[95,-270],[70,-235]]});let X=250+112,Y=G-355;L([[X-26,Y-48],[X+26,Y-48],[X+26,Y+48],[X-26,Y+48]],{s:1,z:1,w:6,d:0,fill:'#d9eef2',col:CY});
+   L([[362,770],[420,640],[330,560],[480,500],[400,430],[600,470],[720,420],[860,500]],{col:CY,w:6,t0:.3,d:1.6});W('?',720,810,150,{t0:1.5,col:GOLD})}],
+[31.5,34.2,'THE SEAMSTRESS ONLY EVER HAD *ONE QUESTION*.',GOLD,()=>{ground({d:0,col:GOLD});sew(400,960,-1);person(700,G,1.35,{f:-1,bun:1,smile:1,d:0,arms:[[110+20*Math.sin(T*3),-230],[150,-190]]});let n=ease(T/2.2);L([[272,900],[180,860],[120,980],[60,1100],[20,G]],{col:GOLD,w:7,t0:0,d:1.5})}],
+[34.2,39.6,"*WHO'S COMING* TO DINNER?",GOLD,()=>{ground({d:0});
+   const g=(X,t,k)=>{L(circ(X,655,46*k,52*k),{z:1,col:GOLD,t0:t,t1:4.2,d:.35,fill:PAPER});L([[X-78*k,850],[X-66*k,745],[X,712],[X+66*k,745],[X+78*k,850]],{col:GOLD,t0:t+.2,t1:4.2,d:.35})};
+   g(330,.5,1);g(470,.9,.8);g(610,1.3,1);g(750,1.7,.75);table(540,G-330,600,{d:0});
+   
+   for(const[X,t]of[[330,2.1],[480,2.25],[630,2.4],[745,2.55]])L(circ(X+10,850,42,13),{z:1,col:GOLD,w:6,t0:t,t1:4.2,d:.25,j:1.5})}],
+];
+function interp(k,t){if(t<=k[0][0])return k[0][1];for(let i=1;i<k.length;i++)if(t<k[i][0])return k[i-1][1]+(k[i][1]-k[i-1][1])*(t-k[i-1][0])/(k[i][0]-k[i-1][0]);return k[k.length-1][1]}
+function cap(s,col,t){x.font='92px Anton';let hl=false,ws=s.split(' ').map(w=>{let a=w.startsWith('*')||hl;hl=a&&!/\*[.?!]*(\.\.\.)?$/.test(w.slice(1))&&!(w.startsWith('*')&&/\*/.test(w.slice(1)));return[w.replace(/\*/g,''),a]});
+ let lines=[[]],wd=0;const sp=22;for(const w of ws){let m=x.measureText(w[0]).width;if(wd+m>900){lines.push([]);wd=0}lines[lines.length-1].push([...w,m]);wd+=m+sp}
+ lines.forEach((l,i)=>{let tot=l.reduce((a,w)=>a+w[2]+sp,-sp),X=540-tot/2;x.textAlign='left';for(const w of l){x.fillStyle=w[1]?col:INK;x.fillText(w[0],X,1375+i*112);X+=w[2]+sp}})}
+const mm=m=>`${String(Math.floor(m)).padStart(2,'0')}:${String(Math.floor(m*60)%60).padStart(2,'0')}`;
+const NEW=[0,3.17,5.141,6.181,7.869,9.093,10.646,13.412,15.45,16.692,19.748,21.747,24.338,25.263,27.937,31.292,36.292];const OLD=[...S.map(s=>s[0]),39.6];
+function draw(rt){boil=Math.floor(rt*6);let i=0;while(i<15&&rt>=NEW[i+1])i++;const t=Math.min(OLD[i+1]-1e-4,OLD[i]+(rt-NEW[i])*(OLD[i+1]-OLD[i])/(NEW[i+1]-NEW[i]));seed=0;x.fillStyle=PAPER;x.fillRect(0,0,1080,1920);
+ let s=S.find(s=>t>=s[0]&&t<s[1])||S[S.length-1];T=t-s[0];s[4]();cap(s[2],s[3],T);T=99;
+ if(t>=3.7){let a=interp([[3.7,0],[9.8,9],[10.5,10]],t);W('by hand',330,205,50,{col:GOLD});W(t<10.5?mm(a):'10:00',330,285,86,{col:GOLD});
+  if(t>=11.4){let b=interp([[11.4,0],[15.9,2],[17.7,3],[26.6,41],[27.7,60]],t);W('with the machine',750,205,50,{col:CY});W(t<27.7?mm(b):'60:00',750,285,86,{col:CY})}}}
+window.ready=Promise.all([new FontFace('Anton','url(Anton.ttf)').load(),new FontFace('Patrick','url(PatrickHand-Regular.ttf)').load()]).then(f=>f.forEach(a=>document.fonts.add(a)));
+</script>
