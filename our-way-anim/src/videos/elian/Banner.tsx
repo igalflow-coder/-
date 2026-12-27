@@ -13,7 +13,7 @@ const HALL: Shot[] = [{
   state: () => ({ elianZ: -9, sunZ: -10, halo: 0.45 }),
 }];
 
-export const Banner: React.FC = () => (
+export const Banner: React.FC<{ title?: string; sub?: string }> = ({ title = "Our Way", sub = "LETTERS FROM 2140" }) => (
   <AbsoluteFill style={{ background: "#000" }}>
     <ThreeCanvas width={W} height={H} shadows gl={{ antialias: false, stencil: false, toneMappingExposure: 1.0 }} camera={{ fov: 42, near: 0.05, far: 2000 }}>
       <Inner shots={HALL} />
@@ -21,8 +21,8 @@ export const Banner: React.FC = () => (
     {/* a soft dark band behind the title so it reads on the bright hall */}
     <AbsoluteFill style={{ background: "radial-gradient(ellipse 34% 22% at 50% 43%, rgba(10,14,40,0.72) 0%, rgba(10,14,40,0) 100%)" }} />
     <AbsoluteFill style={{ justifyContent: "center", alignItems: "center", paddingBottom: 110 }}>
-      <div style={{ ...GOLD, fontSize: 120, fontStyle: "italic", lineHeight: 1 }}>Our Way</div>
-      <div style={{ ...GOLD, fontSize: 34, letterSpacing: 14, marginTop: 18 }}>LETTERS FROM 2140</div>
+      <div style={{ ...GOLD, fontSize: 120, fontStyle: "italic", lineHeight: 1 }}>{title}</div>
+      <div style={{ ...GOLD, fontSize: 34, letterSpacing: 14, marginTop: 18 }}>{sub}</div>
     </AbsoluteFill>
   </AbsoluteFill>
 );

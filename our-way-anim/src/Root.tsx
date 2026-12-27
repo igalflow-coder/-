@@ -28,6 +28,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="MilkShortA" component={MilkShortA} durationInFrames={MILK_TOTAL} fps={30} width={1080} height={1920} />
     <Composition id="ElianLetter3" component={ElianLetter3} durationInFrames={L3_TOTAL} fps={30} width={1080} height={1920} />
     <Composition id="Ep1Short3" component={Ep1Short3} durationInFrames={E1S3_TOTAL} fps={30} width={1080} height={1920} />
+    <Composition id="EsBanner" component={Banner} durationInFrames={1} fps={30} width={2048} height={1152} defaultProps={{ title: "Cartas desde 2140", sub: "EL ARCHIVO DEL FUTURO" }} />
     <Composition id="OurWayBanner" component={Banner} durationInFrames={1} fps={30} width={2048} height={1152} />
     <Composition id="OurWayAvatar" component={Avatar} durationInFrames={1} fps={30} width={800} height={800} />
     <Composition id="ElianMirror" component={ElianMirror} durationInFrames={ELIAN_TOTAL} fps={30} width={1080} height={1920} />
