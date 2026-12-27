@@ -220,10 +220,9 @@ const Title: React.FC<{ t: number }> = ({ t }) => {
   );
 };
 
-export const ElianMirror: React.FC = () => {
+/** The picture without captions and titles; t = the film's clock, f = the output frame (they differ in the Spanish version). */
+export const MirrorPicture: React.FC<{ t: number; f: number }> = ({ t, f }) => {
   LETTER.no = 1; LETTER.label = undefined;
-  const f = useCurrentFrame();
-  const t = f / FPS;
   const s = shotAt(t);
   // gate weave: the 2020s print jumps for 2 frames on each cut and drifts a little
   const cut = s.past && f - Math.round(s.a * FPS) < 2;
@@ -236,13 +235,22 @@ export const ElianMirror: React.FC = () => {
     <AbsoluteFill style={{ background: "#000" }}>
       <AbsoluteFill style={{ transform: `translateY(${weave}px)` }}>
         <ThreeCanvas width={1080} height={1920} shadows gl={{ antialias: false, stencil: false, toneMappingExposure: 1.0 }} camera={{ fov: 40, near: 0.05, far: 2000 }}>
-          <Inner />
+          <Inner time={t} frame={f} />
         </ThreeCanvas>
       </AbsoluteFill>
       {s.past && <ArchivePrint f={f} />}
       {dark > 0 && <AbsoluteFill style={{ background: "#000", opacity: dark }} />}
       {burn > 0 && <AbsoluteFill style={{ background: "radial-gradient(circle at 60% 40%, #fff1c8 0%, #ff9a3a 45%, #5a1a00 100%)", opacity: burn * 0.9, mixBlendMode: "screen" }} />}
       {goldIn > 0 && <AbsoluteFill style={{ background: "radial-gradient(circle at 50% 45%, #fffaf0 0%, #ffd890 50%, #c88a30 100%)", opacity: goldIn * 0.95 }} />}
+    </AbsoluteFill>
+  );
+};
+
+export const ElianMirror: React.FC = () => {
+  const f = useCurrentFrame(), t = f / FPS;
+  return (
+    <AbsoluteFill>
+      <MirrorPicture t={t} f={f} />
       <CaptionLayer t={t} caps={CAPS} />
       <Title t={t} />
     </AbsoluteFill>

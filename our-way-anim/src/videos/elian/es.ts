@@ -18,6 +18,14 @@ const D: Record<string, string> = {
   "Sent by your assistant": "Enviado por tu asistente", "typing for you ...": "escribe por ti ...", "THE EARLY FEELERS  ·  2026": "PRIMEROS EN SENTIR · 2026",
   // watch
   "ARCHIVE · 2026": "ARCHIVO · 2026",
+  // letter 1, the second mirror
+  "NOVEMBER": "NOVIEMBRE", "Letter No. 1": "Carta n.º 1",
+  "write a birthday poem for my mom": "un poema de cumpleaños para mi mamá", "Sixty candles, one small light,": "Sesenta velas, una luz pequeña,", "you taught me how to hold it right.": "tú me enseñaste a no soltarla.", "Happy birthday, Mom.": "Feliz cumpleaños, mamá.",
+  "fix my code, it crashes": "arregla mi código, falla", "// fixed: i <= n read past the end": "// listo: i <= n leía de más",
+  "help me write the email I'm afraid to send": "ayúdame con el correo que no me atrevo a enviar", "Dear Dana,": "Querida Dana:", "I've been meaning to say this": "Hace mucho que quiero", "for a long time. I'm sorry.": "decirte esto. Perdóname.",
+  "are you still there?": "¿sigues ahí?", "I'm here.": "Aquí estoy.", "Tell me about your day.": "Cuéntame de tu día.",
+  "write a poem for my mom": "un poema para mi mamá", "help me say I'm sorry": "ayúdame a pedir perdón", "happy birthday, mom": "feliz cumpleaños, mamá", "fix my code": "arregla mi código", "dear dana, I'm sorry": "querida dana, perdóname", "write me a poem": "escríbeme un poema", "explain it simply": "explícamelo fácil",
+  "help me say it": "ayúdame a decirlo", "I'm here": "aquí estoy", "tell me about your day": "cuéntame de tu día", "what should I do?": "¿qué hago?", "thank you": "gracias", "good night": "buenas noches",
   "LETTERS": "CARTAS", "VOICES": "VOCES", "PHOTOS": "FOTOS", "KEYS": "LLAVES", "SONGS": "CANTOS", "TICKETS": "BOLETOS", "MAPS": "MAPAS", "CLOCKS": "RELOJES", "COINS": "MONEDAS", "DIARIES": "DIARIOS",
   "RECIPES": "RECETAS", "TOYS": "JUGUETES", "BOOKS": "LIBROS",
 };

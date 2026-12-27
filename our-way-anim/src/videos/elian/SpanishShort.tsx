@@ -1,10 +1,10 @@
-// Spanish versions of the four most watched shorts (milk, dog, watch, message to mom), for the separate Spanish channel.
+// Spanish versions of the four most watched shorts (milk, dog, watch, message to mom) the channel's intro (third: the machines didn't connect you) and letter 1 (mirror), for the separate Spanish channel.
 // The picture is the English film with its clock bent to the Spanish narration: public/voice/es_shorts.json (built by
 // spanish_build.py) says which second of the English film plays at which second of the Spanish voice.
 import React from "react";
 import { AbsoluteFill, Audio, staticFile, useCurrentFrame } from "remotion";
 import { ThreeCanvas } from "@remotion/three";
-import { Inner, ArchivePrint, Shot, pickShot, ramp, clamp01 } from "./Elian";
+import { Inner, ArchivePrint, MirrorPicture, GOLD, Shot, pickShot, ramp, clamp01 } from "./Elian";
 import { LETTER, SANS } from "./paint";
 import { Spanish } from "./es";
 import { MILK_SHOTS, milkSetup, ANTON, colored } from "./MilkShort";
@@ -15,7 +15,7 @@ import { World } from "./world";
 import data from "../../../public/voice/es_shorts.json";
 
 const FPS = 30;
-type Es = { dur: number; caps: [number, number, string][]; pieces: [number, number, number, number][]; lines: [number, string][] };
+type Es = { dur: number; caps: [number, number, string][]; pieces: [number, number, number, number][]; lines: [number, string][]; titles?: number[] };
 const ES = data as unknown as Record<string, Es>;
 export const esFrames = (k: string) => Math.round(ES[k].dur * FPS);
 
@@ -36,6 +36,26 @@ const Bare: React.FC<{ shots: Shot[]; setup: (w: World) => void; t: number; f: n
   );
 };
 
+/** The intro's gold titles, on the Spanish clock. at = [the day's name, how long, sign-off, its second line, how it ends]. */
+const MirrorTitles: React.FC<{ tau: number; at: number[] }> = ({ tau, at: [a, b, c, d, e] }) => {
+  const m = clamp01(Math.min((tau - a) / 0.35, (b - tau) / 0.35)), e1 = ramp(tau, c, c + 0.5), e2 = ramp(tau, d, d + 0.5), e3 = ramp(tau, e, e + 0.5);
+  return (
+    <>
+      {/* the film's gold flash, over the cut from the mirror to the closing letter */}
+      {tau >= c - 0.08 && tau < c + 0.42 && <AbsoluteFill style={{ background: "radial-gradient(circle at 50% 45%, #fffaf0 0%, #ffd890 50%, #c88a30 100%)", opacity: 0.95 * (1 - ramp(tau, c - 0.08, c + 0.42)) }} />}
+      {m > 0 && <AbsoluteFill style={{ justifyContent: "flex-start", alignItems: "center", paddingTop: 300, opacity: m }}>
+        <div style={{ ...GOLD, fontSize: 52, letterSpacing: 18, opacity: 0.9 }}>LO LLAMAMOS</div>
+        <div style={{ ...GOLD, fontSize: 112, fontStyle: "italic", marginTop: 20 }}>el Segundo Espejo</div>
+      </AbsoluteFill>}
+      {e1 > 0 && <AbsoluteFill style={{ justifyContent: "flex-start", alignItems: "center", paddingTop: 260 }}>
+        <div style={{ ...GOLD, fontSize: 88, fontStyle: "italic", opacity: e1 }}>Nos vemos en el futuro.</div>
+        <div style={{ ...GOLD, fontSize: 64, marginTop: 34, opacity: e2 }}>Ya vas en camino.</div>
+        <div style={{ ...GOLD, fontSize: 38, letterSpacing: 12, marginTop: 120, opacity: e3 * 0.9 }}>CARTAS DESDE 2140</div>
+      </AbsoluteFill>}
+    </>
+  );
+};
+
 export const SpanishShort: React.FC<{ which: string }> = ({ which }) => {
   Spanish.on = true;
   const f = useCurrentFrame(), tau = f / FPS, d = ES[which];
@@ -49,8 +69,12 @@ export const SpanishShort: React.FC<{ which: string }> = ({ which }) => {
     <AbsoluteFill style={{ background: "#000" }}>
       {which === "milk" && <Bare shots={MILK_SHOTS} setup={milkSetup} t={t} f={f} />}
       {which === "dog" && <Bare shots={dailyShots("dog")} setup={dailySetup} t={t} f={f} />}
-      {which === "mother" && <Ep2Frame t={t} f={f} vertical clean vivid={false} noFlash />}
+      {(which === "mother" || which === "third") && <Ep2Frame t={t} f={f} vertical clean vivid={false} noFlash />}
       {which === "watch" && <Ep3Frame t={t} f={f} vertical clean noFlash />}
+      {which === "mirror" && <MirrorPicture t={t} f={f} />}
+      {which === "mirror" && d.titles && <MirrorTitles tau={tau} at={d.titles} />}
+      {which === "third" && d.titles && <AbsoluteFill style={{ justifyContent: "flex-start", alignItems: "center", paddingTop: 1230, opacity: clamp01(Math.min((tau - d.titles[0]) / 0.3, (d.titles[1] - tau) / 0.3)) }}>
+        <div style={{ ...GOLD, fontSize: 92, letterSpacing: 4, whiteSpace: "nowrap", textShadow: "none", WebkitTextStroke: "14px #1c1206", paintOrder: "stroke fill" }}>EL TERCER ESPEJO</div></AbsoluteFill>}
       {which === "dog" && <Tag text="ARCHIVO · OBJETO 035" />}
       {line && <AbsoluteFill style={{ justifyContent: "flex-start", alignItems: "center", paddingTop: 250 }}>
         <div style={{ fontFamily: SANS, fontWeight: 600, fontSize: 38, color: "#ffffff", textAlign: "center", maxWidth: 1020, lineHeight: 1.2, WebkitTextStroke: "6px #0b0a0c", paintOrder: "stroke fill" }}>{line[1]}</div>

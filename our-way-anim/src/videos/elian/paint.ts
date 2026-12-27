@@ -1,6 +1,7 @@
 // Painted Canvas2D textures for "The Second Mirror": the bright archive of 2140 (pale stone, navy shelves, gold),
 // the letter and its wax seal, and the 2020s (calendar, screens, chalkboard). Animated surfaces (screens, calendar
 // circle, mirror) are DynTex: one canvas redrawn only when its parameter changes.
+import { Spanish, tr } from "./es";
 import * as THREE from "three";
 
 type G = CanvasRenderingContext2D;
@@ -261,7 +262,7 @@ export const calendarDraw = (g: G, v: number, W: number, H: number) => {
   g.fillStyle = "#fbf3e6"; g.textAlign = "center"; g.textBaseline = "middle";
   g.font = `bold 78px ${SANS}`; g.fillText("NOVEMBER", W / 2, 70);
   g.fillStyle = "#3a3330"; g.font = `bold 56px ${SANS}`; g.fillText("2022", W / 2, 205);
-  const days = ["M", "T", "W", "T", "F", "S", "S"];
+  const days = Spanish.on ? ["L", "M", "M", "J", "V", "S", "D"] : ["M", "T", "W", "T", "F", "S", "S"];
   const cw = (W - 60) / 7, top = 270, rh = 118;
   g.font = `bold 30px ${SANS}`; g.fillStyle = "#7a706a";
   days.forEach((d, i) => g.fillText(d, 30 + cw * (i + 0.5), top));
@@ -318,7 +319,7 @@ export const screenDraw = (kind: ScreenKind) => (g: G, v: number, W: number, H: 
     if (blink) { g.fillStyle = "#1a1d26"; g.fillRect(bx + 30, by + 24, 4, 42); }
     return;
   }
-  const [prompt, reply] = SCREEN_TEXT[kind];
+  const prompt = tr(SCREEN_TEXT[kind][0]), reply = SCREEN_TEXT[kind][1];
   // v 0..0.4: typing the prompt; 0.4..1: the reply appears line by line
   const typed = prompt.slice(0, Math.floor(prompt.length * Math.min(1, v / 0.4)));
   if (v < 0.42) {

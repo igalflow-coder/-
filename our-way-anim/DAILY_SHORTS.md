@@ -24,8 +24,8 @@ For each k in switch2 umbrella2 candles2 calendar2 (k without the 2 is the voice
   set SHORT=1&& node ep3_sound.mjs out/daily_w2_%k%_raw.mp4 "out/<final>.mp4" public/voice/daily_w2_<k>_v2.mp3
 
 ## Spanish versions (27.12.2026), channel @cartasdesde2140
-Compositions Es-milk, Es-dog, Es-watch, Es-mother (src/videos/elian/SpanishShort.tsx): the English shots with their clock warped to the Spanish narration.
+Compositions Es-milk, Es-dog, Es-watch, Es-mother, Es-third (the intro: the machines didn't connect you), Es-mirror (letter 1, not used yet) (src/videos/elian/SpanishShort.tsx): the English shots with their clock warped to the Spanish narration.
 Texts inside the picture are swapped by the dictionary in src/videos/elian/es.ts. Voices and timing come from `python3 spanish_build.py /mnt/project-files/spanish_shorts/voice`.
-For each k in milk dog watch mother:
+For each k in milk dog watch mother third:
   npx remotion render src/index.ts Es-%k% out/es_%k%_raw.mp4 --gl=angle
   set SHORT=1&& node ep3_sound.mjs out/es_%k%_raw.mp4 out/es_%k%.mp4 public/voice/es_%k%.mp3
