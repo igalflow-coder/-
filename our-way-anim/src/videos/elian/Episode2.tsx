@@ -252,7 +252,7 @@ const SHOTS_NOW = SHOTS.map((x) => ({ ...x, past: false }));
 const SHOTS_V = SHOTS.map((x) => ({ ...x, cam: (u: number, t: number) => { const c = x.cam(u, t); return { ...c, fov: Math.min(78, c.fov * 1.45) }; } }));
 type Cap = { a: number; b: number; text: string; key: string };
 /** One picture of the episode at episode time t (f = the real frame, for grain and dust). */
-const Frame: React.FC<{ t: number; f: number; vertical: boolean; clean: boolean; vivid: boolean; cap?: Cap | null; noFlash?: boolean }> = ({ t, f, vertical, clean, vivid, cap, noFlash }) => {
+export const Frame: React.FC<{ t: number; f: number; vertical: boolean; clean: boolean; vivid: boolean; cap?: Cap | null; noFlash?: boolean }> = ({ t, f, vertical, clean, vivid, cap, noFlash }) => {
   LETTER.no = 5; LETTER.label = "To the people of 2026";
   const { width, height } = useVideoConfig();
   const shots = vivid ? SHOTS_NOW : vertical ? SHOTS_V : SHOTS;

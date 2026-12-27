@@ -8,7 +8,7 @@ const serveUrl = await bundle({ entryPoint: path.resolve("src/index.ts"), public
 const puppeteerInstance = await openBrowser("chrome", { browserExecutable, chromiumOptions });
 const inputProps = process.env.PROPS ? JSON.parse(process.env.PROPS) : {};
 const composition = await selectComposition({ serveUrl, id: process.env.COMP || "Episode2", browserExecutable, chromiumOptions, puppeteerInstance, inputProps });
-const onBrowserLog = (l) => { if (l.type === "error") console.log(`[${l.type}]`, l.text.slice(0, 300)); };
+const onBrowserLog = (l) => { if (l.type === "error" || /\[es\]/.test(l.text)) console.log(`[${l.type}]`, l.text.slice(0, 300)); };
 for (const f of frames.split(",").map(Number)) {
   const t0 = Date.now();
   await renderStill({ composition, serveUrl, frame: f, output: `${prefix}${String(f).padStart(5, "0")}.jpg`, imageFormat: "jpeg", jpegQuality: 85, scale: Number(scale), puppeteerInstance, chromiumOptions, inputProps, timeoutInMilliseconds: 300000, onBrowserLog });

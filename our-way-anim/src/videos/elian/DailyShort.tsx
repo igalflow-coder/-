@@ -390,7 +390,7 @@ const Captions: React.FC<{ t: number; cs: Chunk[] }> = ({ t, cs }) => {
   );
 };
 /** the small archive tag at the top: the same on every frame, it makes the series feel like a collection */
-const Tag: React.FC<{ text: string }> = ({ text }) => (
+export const Tag: React.FC<{ text: string }> = ({ text }) => (
   <AbsoluteFill style={{ justifyContent: "flex-start", alignItems: "center", paddingTop: 210 }}>
     <div style={{ fontFamily: SERIF, color: "#f2cf7a", fontSize: 40, letterSpacing: 8, background: "rgba(10,8,6,0.5)", padding: "10px 28px", borderRadius: 8, border: "2px solid rgba(232,190,110,0.6)", textShadow: "0 2px 0 #2a1a08" }}>{text}</div>
   </AbsoluteFill>
@@ -403,6 +403,7 @@ const get = (k: string) => {
   return cache[k];
 };
 const setup = (w: World) => { const m = new Milk(w); const mu = new Museum(w, m); new Objects2(w, m, mu); };
+export const dailySetup = setup, dailyShots = (k: string) => get(k).shots;
 
 export const DailyShort: React.FC<{ which: string }> = ({ which }) => {
   const d = DAILY[which], { shots, cs } = get(which);

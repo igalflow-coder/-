@@ -266,7 +266,7 @@ const setup = (w: World) => { const m = new Milk(w); (w as MilkWorld).milk = m; 
 /** vertical: a wider lens, so what the 16:9 shot keeps in the middle still fits the narrow frame */
 const SHOTS_V = SHOTS.map((x) => ({ ...x, cam: (u: number, t: number) => { const c = x.cam(u, t); return { ...c, fov: Math.min(78, c.fov * 1.45) }; } }));
 type Cap = { a: number; b: number; text: string; key: string };
-const Frame: React.FC<{ t: number; f: number; vertical: boolean; clean: boolean; cap?: Cap | null; noFlash?: boolean }> = ({ t, f, vertical, clean, cap, noFlash }) => {
+export const Frame: React.FC<{ t: number; f: number; vertical: boolean; clean: boolean; cap?: Cap | null; noFlash?: boolean }> = ({ t, f, vertical, clean, cap, noFlash }) => {
   LETTER.no = 6; LETTER.label = "To the people of 2026";
   const { width, height } = useVideoConfig();
   const shots = vertical ? SHOTS_V : SHOTS;

@@ -22,3 +22,10 @@ Compositions Daily-switch2, Daily-umbrella2, Daily-candles2, Daily-calendar2: sa
 For each k in switch2 umbrella2 candles2 calendar2 (k without the 2 is the voice name):
   npx remotion render src/index.ts Daily-%k% out/daily_w2_%k%_raw.mp4 --gl=angle
   set SHORT=1&& node ep3_sound.mjs out/daily_w2_%k%_raw.mp4 "out/<final>.mp4" public/voice/daily_w2_<k>_v2.mp3
+
+## Spanish versions (27.12.2026), channel @cartasdesde2140
+Compositions Es-milk, Es-dog, Es-watch, Es-mother (src/videos/elian/SpanishShort.tsx): the English shots with their clock warped to the Spanish narration.
+Texts inside the picture are swapped by the dictionary in src/videos/elian/es.ts. Voices and timing come from `python3 spanish_build.py /mnt/project-files/spanish_shorts/voice`.
+For each k in milk dog watch mother:
+  npx remotion render src/index.ts Es-%k% out/es_%k%_raw.mp4 --gl=angle
+  set SHORT=1&& node ep3_sound.mjs out/es_%k%_raw.mp4 out/es_%k%.mp4 public/voice/es_%k%.mp3

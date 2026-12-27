@@ -2,6 +2,7 @@
 // gold threads (the human web) beside the cyan machine threads in the city, the street, the kitchen and round the
 // globe; the timeline of the Industrial Revolution that shrinks to a point; Indra's net of jewels; the notebook of
 // the "early feeler" in a glass case; the helper's chat on the phone; the third state of the mirror; the postbox.
+import { tr } from "./es";
 import * as THREE from "three";
 import { World, toon, glow, mesh, softPlane, radialTex, Actor, setMap } from "./world";
 import { cardTexture } from "../buddha/figures";
@@ -122,7 +123,7 @@ const chatDraw = (g: G, v: number, W: number, H: number) => {
   g.fillStyle = "#1a1d26"; g.font = `bold 48px ${SANS}`; g.fillText(v < 1.5 ? "Mom" : v < 2.5 ? "Dana" : "Sam", 50, 85);
   const msgs: [string, string][] = [["Are you okay? You sounded tired.", "I'm fine! Just a busy week. Love you."], ["", "Happy birthday Dana! Hope it's a great one."], ["Why didn't you come?", "Sorry. I really am."]];
   const idx = Math.min(2, Math.floor(Math.max(0, v - 0.001)));
-  const [them, me] = msgs[idx], k = v - idx;
+  const [them, me] = msgs[idx].map((m) => m && tr(m)), k = v - idx;
   const bubble = (txt: string, y: number, mine: boolean) => {
     g.font = `40px ${SANS}`;
     const words = txt.split(" "), rows: string[] = []; let cur = "";

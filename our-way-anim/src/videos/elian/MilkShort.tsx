@@ -32,7 +32,7 @@ const CHUNKS = LINES.flatMap(([a, b, line], i) => {
 });
 
 /** The channel's caption font (Anton, SIL OFL), loaded once before the first frame. */
-const ANTON = "AntonOurWay";
+export const ANTON = "AntonOurWay";
 if (typeof document !== "undefined" && !(document as unknown as { _anton?: boolean })._anton) {
   (document as unknown as { _anton?: boolean })._anton = true;
   const h = delayRender("caption font");
@@ -40,7 +40,7 @@ if (typeof document !== "undefined" && !(document as unknown as { _anton?: boole
 }
 const THREAD_CYAN = "#6eebff";
 /** "ORDERED *MILK*": the starred word in the thread's cyan. */
-const colored = (text: string) => text.split(/(\*[^*]+\*)/).filter(Boolean).map((p, i) =>
+export const colored = (text: string) => text.split(/(\*[^*]+\*)/).filter(Boolean).map((p, i) =>
   p.startsWith("*") ? <span key={i} style={{ color: THREAD_CYAN }}>{p.slice(1, -1)}</span> : <span key={i}>{p}</span>);
 
 const bounce = (t: number, at: number, d = 0.3) => (t < at ? 0 : Math.max(0, 1 - (t - at) / d) * Math.sin(ramp(t, at, at + d) * Math.PI));
@@ -118,6 +118,7 @@ export const MILK_SHOTS: Shot[] = [
 ];
 
 const setup = (w: World) => { new Milk(w); };
+export const milkSetup = setup;
 
 /** ZACKD captions: the current 1-2 words big in the lower middle, the whole sentence small at the top. */
 const Captions: React.FC<{ t: number }> = ({ t }) => {
